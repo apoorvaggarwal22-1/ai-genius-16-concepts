@@ -1,13 +1,13 @@
-# 31 AI Genius Concepts — Complete LLM, Multimodal & Decision ML Interactive Textbook
+# 31 AI Genius Concepts — Complete LLM & Dec 2024–2026 Frontier AI Interactive Textbook
 
-An interactive Light-Theme visual textbook, live SVG simulator suite, KaTeX mathematical typesetting, and line-by-line Python/LightGBM/PyTorch code walkthrough covering **31 essential production AI & ML engineering concepts** across **6 Seamless Modules**:
+An interactive Light-Theme visual textbook, live SVG simulator suite, printed KaTeX mathematical typesetting, and line-by-line Python/PyTorch/SDK code walkthrough covering **31 modern AI engineering & architecture breakthroughs** across **6 Seamless Pedagogical Modules** (zero outdated 1990s/2000s tabular ML—100% modern Transformers, Multimodal, & Dec 2024–Dec 2026 Frontier AI):
 
-- **Module 1 — Input, Multimodal Vision & Retrieval (Ch 1–4):** `1. Tokenizer Bias` · `2. Vision Patchification & CLIP ★` · `3. Cosine Similarity Trap` · `4. Cross-Encoder Reranking`
-- **Module 2 — Transformer Attention & GPU Memory Physics (Ch 5–11):** `5. RoPE Scaling` · `6. KV Cache` · `7. Attention Sink (StreamingLLM)` · `8. Prefix Caching` · `9. PagedAttention, Continuous Batching & GQA ★` · `10. FlashAttention (SRAM vs HBM) ★` · `11. Ring Attention`
-- **Module 3 — Scaling, Compression & Decode Speed (Ch 12–15):** `12. Mixture of Experts (MoE)` · `13. Quantization Internals (AWQ/FP8 & Activation Outliers) ★` · `14. Speculative Decoding` · `15. Medusa Heads`
-- **Module 4 — Controlling Output Tokens & Schemas (Ch 16–18):** `16. Temperature & GPU Non-Determinism` · `17. Logit Bias` · `18. Grammar-Constrained Decoding (FSMs) ★`
-- **Module 5 — Adaptation, Reasoning RL & Provable Trust (Ch 19–23):** `19. LoRA & QLoRA` · `20. SFT vs DPO vs GRPO (Reasoning RL) ★` · `21. Differential Privacy (DP-SGD)` · `22. Split Conformal Prediction` · `23. Agentic Security & Debiased LLM Judges ★`
-- **Module 6 — Decision Models, Ranking, Causal Uplift & MLOps (Ch 24–31 ◆):** `24. Tabular GBDTs vs Neural Nets ◆` · `25. Cost-Sensitive Decisions & Calibration ◆` · `26. Causal Inference & Uplift Modeling ◆` · `27. Contextual Bandits & IPS Eval ◆` · `28. Learning-to-Rank (LambdaMART) ◆` · `29. Model Cascading, Routers & Distillation ◆` · `30. Entity Resolution & Graph Conflation ◆` · `31. Production MLOps: Leakage, Skew & Drift ◆`
+- **Module 1 — Tokens, Raw Bytes, Vision & RAG (Ch 1–5):** `1. Tokenizer Bias` · `2. Byte Latent Transformer (BLT, Dec 2024) ★` · `3. Vision Patchification & CLIP ★` · `4. Cosine Similarity Trap` · `5. Cross-Encoder Reranking`
+- **Module 2 — Attention, Latent KV, Flash & Neural Memory (Ch 6–14):** `6. RoPE Scaling` · `7. KV Cache` · `8. Attention Sink` · `9. Prefix Caching` · `10. PagedAttention, Continuous Batching & GQA ★` · `11. DeepSeek MLA & Native Sparse Attention (NSA, Dec 2024–2025) ★` · `12. FlashAttention` · `13. Ring Attention` · `14. Google Titans Test-Time Memory & Engram O(1) Lookup (2025–2026) ★`
+- **Module 3 — MoE, Muon/mHC Backbones & Parallel Diffusion LLMs (Ch 15–20):** `15. Mixture of Experts` · `16. Muon Optimizer & mHC Hyper-Connections (2025–2026) ★` · `17. Quantization (AWQ / FP8)` · `18. Speculative Decoding` · `19. Medusa Heads` · `20. Diffusion LLMs: LLaDA, Mercury & Gemini Diffusion (2025–2026) ★`
+- **Module 4 — Sampling, Grammars & System-1 Typed Decision Models (Ch 21–24):** `21. Temperature & Float Ties` · `22. Logit Bias` · `23. Grammar-Constrained Decoding (FSMs) ★` · `24. System One Typed Decision Models: TypeSafe Jev 1.14 & RLCD (Oct 2026) ★`
+- **Module 5 — LoRA, Reasoning RL & Continuous Latent Thought (Ch 25–27):** `25. LoRA & QLoRA` · `26. SFT vs DPO vs GRPO (RLVR) ★` · `27. COCONUT: Continuous Latent-Space Reasoning (Dec 2024–2025) ★`
+- **Module 6 — JEPA World Models, Mamba-2 Hybrids & Provable Safety (Ch 28–31):** `28. V-JEPA 2 / VL-JEPA World Models & Hybrid Mamba-2 (2025–2026) ★` · `29. Differential Privacy (DP-SGD)` · `30. Split Conformal Prediction` · `31. Agentic Security & Debiased LLM Judges ★`
 
 ## Features
 - **7-Part Interactive Chapters:** Plain-English Story → ML 101 Bridge + Small-Number Toy Trace → Live SVG Simulator with 3 Guided Experiments → Internals & Equation Symbol Decoder → Real Production Case Study → Decision Guide → **Interactive Line-by-Line Annotated Code Walkthrough**.

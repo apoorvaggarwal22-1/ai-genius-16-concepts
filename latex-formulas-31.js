@@ -139,42 +139,46 @@ N_{\text{LLM\_tokens}} = \frac{N_{\text{patches}}}{4}, \qquad
 \]`,
 
   24: String.raw`\[
-F_M(x) = \sum_{m=1}^{M} \eta \, h_m(x), \qquad
-\text{Split Gain} = \frac{1}{2}\!\left[\frac{G_L^2}{H_L + \lambda} + \frac{G_R^2}{H_R + \lambda} - \frac{(G_L + G_R)^2}{H_L + H_R + \lambda}\right] - \gamma
+\begin{aligned}
+\text{System One (`Jev 1.14`):} &\quad \text{State} + \{\text{Choice},\, \text{Score},\, \text{Noul},\, \text{Box}\} \xrightarrow{\text{RLCD}} \text{Calibrated } \hat{p}_i \\[6pt]
+\text{Choice Confidence}(K) &= \frac{K \cdot \max_i \hat{p}_i - 1}{K - 1}, \qquad \mathbb{P}(\text{Correct} \mid \hat{p} = p) \approx p
+\end{aligned}
 \]`,
 
   25: String.raw`\[
-\text{Act iff } (1 - \hat{p}_{\text{cal}}) C_{\text{FP}} < \hat{p}_{\text{cal}} C_{\text{FN}}
-\iff
-\hat{p}_{\text{cal}}(x) > p^* = \frac{C_{\text{FP}}}{C_{\text{FP}} + C_{\text{FN}}}
+H(x_t) = -\sum_{b=0}^{255} p(b \mid x_{<t}) \log_2 p(b \mid x_{<t}) > \theta_g \implies \text{Start New Byte-Latent Patch}
 \]`,
 
   26: String.raw`\[
-\tau(x) = \mathbb{E}\!\big[Y(1) - Y(0) \mid X = x\big], \qquad
-\text{Target User } x \iff \hat{\tau}(x) \cdot \text{LTV} > \text{Cost} \cdot \hat{P}(Y=1 \mid T=1, x)
+\text{Verbal CoT: } e_{t+1} = \operatorname{Embed}\!\big(\operatorname{Sample}(W_{\text{LM}} h_t)\big) \quad \longrightarrow \quad
+\text{COCONUT: } e_{t+1} = h_t^{(L)} \in \mathbb{R}^d \; (\text{Latent BFS})
 \]`,
 
   27: String.raw`\[
-\tilde{\theta}_a \sim \operatorname{Beta}(\alpha_a, \beta_a), \quad a^* = \arg\max_a \tilde{\theta}_a, \qquad
-\hat{V}_{\text{IPS}}(\pi_{\text{new}}) = \frac{1}{N} \sum_{i=1}^{N} \min\!\left(M,\; \frac{\pi_{\text{new}}(a_i \mid x_i)}{p_{\text{log}}(a_i \mid x_i)}\right) r_i
+\begin{aligned}
+\text{MLA Cache:} &\quad c_t^{KV} = W^{DKV} h_t \in \mathbb{R}^{512}, \quad q_t^\top k_j = \big((W^{UK})^\top q_t\big)^\top c_j^{KV} \quad (-93.3\% \text{ KV RAM}) \\[6pt]
+\text{NSA Output:} &\quad o_t = g_{\text{cmp}} \operatorname{Attn}(q_t, \tilde{K}_{\text{cmp}}) + g_{\text{slc}} \operatorname{Attn}(q_t, K_{\text{slc}}) + g_{\text{win}} \operatorname{Attn}(q_t, K_{\text{win}})
+\end{aligned}
 \]`,
 
   28: String.raw`\[
-\text{DCG@}K = \sum_{k=1}^{K} \frac{2^{y_k} - 1}{\log_2(k + 1)}, \qquad
-\lambda_{ij} = \frac{-\sigma}{1 + \exp\!\big(\sigma(s_i - s_j)\big)} \cdot \big|\Delta \text{NDCG}_{ij}\big|
+S_t = \eta_t S_{t-1} - \theta_t \nabla_M \big\| M_{t-1}(k_t) - v_t \big\|_2^2, \qquad
+M_t = (1 - \alpha_t) M_{t-1} + S_t \quad (\text{Titans Test-Time Memory})
 \]`,
 
   29: String.raw`\[
-\mathcal{L}_{\text{distill}} = \alpha \, \mathcal{L}_{\text{CE}}\big(y,\, S_\theta(x)\big) + (1 - \alpha) \, T^2 \, D_{\text{KL}}\!\Big(\operatorname{Softmax}(z_T / T) \;\Big\|\; \operatorname{Softmax}(z_S / T)\Big)
+\mathcal{L}_{\text{dLLM}}(\theta) = -\mathbb{E}_{t \sim \mathcal{U}(0,1),\, x_t}\!\left[\frac{1}{t} \sum_{i \,:\, x_t^i = \text{[MASK]}} \log p_\theta(x_0^i \mid x_t)\right] \quad (\text{Bidirectional Parallel Denoising})
 \]`,
 
   30: String.raw`\[
-\max_{\text{Partition } \mathcal{P}} \sum_{C \in \mathcal{P}} \sum_{\substack{i < j \\ i, j \in C}} \big(w_{ij} - \tau\big), \qquad
-w_{ij} = -\infty \;\text{ on conflicting specs / price vetoes}
+\mathcal{L}_{\text{V-JEPA 2}} = \Big\| P_\phi\!\big(E_\theta(x_{\text{ctx}}),\, a_t\big) - \operatorname{sg}\!\big(\bar{E}_{\text{EMA}}(x_{\text{target}})\big) \Big\|_1, \qquad
+h_t^{\text{Mamba}} = \bar{A}_t h_{t-1} + \bar{B}_t x_t
 \]`,
 
   31: String.raw`\[
-X_i(t_{\text{dec}}) = \operatorname{Agg}\big\{\, e_{\tau} \;:\; \tau \le t_{\text{dec}} \,\big\}, \qquad
-\text{PSI} = \sum_{b=1}^{B} (q_b - p_b) \ln\!\left(\frac{q_b}{p_b}\right)
+\begin{aligned}
+\text{Muon:} &\quad X_{k+1} = a X_k + b(X_k X_k^\top)X_k + c(X_k X_k^\top)^2 X_k \;\longrightarrow\; U_t V_t^\top \\[6pt]
+\text{mHC:} &\quad X_{\ell+1} = \mathcal{P}_{\text{Sinkhorn}}(H_{\text{res}}) X_\ell + H_{\text{post}}^\top F(H_{\text{pre}} X_\ell), \quad \sum_j H_{ij} = \sum_i H_{ij} = 1
+\end{aligned}
 \]`
 };
