@@ -248,6 +248,7 @@ window.App = {
         <button class="jump-pill" onclick="App.scrollToSection('part-2-ml101')">2. ML 101 & Toy Math</button>
         <button class="jump-pill" onclick="App.scrollToSection('part-3-sim')">🧪 3. Interactive Simulator</button>
         <button class="jump-pill" onclick="App.scrollToSection('part-4-hood')">4. Equations</button>
+        ${deep && deep.modernGenAiBridge ? `<button class="jump-pill" style="background:#f5f3ff;color:#6d28d9;border-color:#c4b5fd;font-weight:700" onclick="App.scrollToSection('part-genai-bridge')">🚀 2026 GenAI & LLM Link</button>` : ""}
         <button class="jump-pill" onclick="App.scrollToSection('part-5-story')">5. Case Study</button>
         <button class="jump-pill jump-pill-code" onclick="App.scrollToSection('part-7-code')">💻 7. Line-by-Line Code & Explanation</button>
       </nav>
@@ -333,6 +334,25 @@ window.App = {
           </table>
         ` : ""}
       </section>
+
+      <!-- OPTIONAL NEW-AGE 2026 GENAI & LLM BRIDGE SECTION -->
+      ${deep && deep.modernGenAiBridge ? `
+        <section class="chapter-section genai-bridge-section" id="part-genai-bridge">
+          <div class="section-eyebrow" style="color:#7c3aed">New-Age Architecture Bridge · Classical ML ↔ 2026 GenAI & LLMs</div>
+          <h3>${this.formatProse(deep.modernGenAiBridge.heading)}</h3>
+          <div class="prose-block">
+            <p>${this.formatProse(deep.modernGenAiBridge.intro)}</p>
+          </div>
+          <div class="genai-bridge-grid">
+            ${deep.modernGenAiBridge.pillars.map(pl => `
+              <div class="genai-bridge-item">
+                <div class="genai-bridge-item-title">${this.formatProse(pl.title)}</div>
+                <div class="genai-bridge-item-body">${this.formatProse(pl.body)}</div>
+              </div>
+            `).join("")}
+          </div>
+        </section>
+      ` : ""}
 
       <!-- SECTION 5: FULL PRODUCTION WAR STORY -->
       <section class="chapter-section chapter-section-story" id="part-5-story">

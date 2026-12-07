@@ -227,19 +227,45 @@ window.QUIZ_DATA.push(
 Object.assign(window.DEEP_CHAPTERS, {
   28: {
     intuitionStory: [
-      "Think about what happens in the 120 milliseconds after you type `'wireless noise cancelling headphones'` into Amazon, Bing Shopping, or Spotify. Out of **100,000,000 catalog items**, the engine must pick and **order the exact Top 10 items** on Page 1!",
-      "If you approach this with ML 101 regression—training a model to minimize Mean Squared Error on each item's click rate independently (**Pointwise**) and sorting—two things go badly wrong: (1) the model spends 95% of its capacity getting the exact difference between Item #400 (`0.002%`) and Item #800 (`0.001%`) right, while swapping **Slot #1 and Slot #3** on Page 1! And (2) because human eyes click Slot #1 **5× more often** than Slot #5 even when the exact same product is shown (**Position Bias**), a naive model learns `'Whatever sat at #1 yesterday must be awesome!'`—locking stale items at #1 forever!",
-      "**Learning-to-Rank (`LambdaMART`)** + **4-Stage Retrieval-to-Ranking Cascades** + **Position Debiasing** are the crown jewels of industrial search, ads, and recommendation engines."
+      "At first glance, **`LambdaMART`** sounds like an intimidating, old-school 2010 search-engine algorithm. Let's decode the name in 5 seconds so it never feels mysterious again: **`MART`** stands for *Multiple Additive Regression Trees* (just the academic name for Gradient Boosted Decision Trees like `LightGBM` and `XGBoost`), and **`Lambda` (\\(\\lambda\\))** is a brilliant mathematical shortcut invented at Microsoft Research to break through a **calculus Catch-22** when sorting lists!",
+      "Think about what happens whenever an AI system retrieves **50 candidate document chunks for RAG** (or 50 product offers on Amazon/Bing) when you only have room to show or feed the **Top 5** (`NDCG@5`). If you train a normal ML 101 regression model (**Pointwise**) to predict each item's score in isolation, two disasters happen: (1) it wastes **90% of its capacity** trying to sort Item #38 vs. Item #44 (which get thrown in the trash anyway!) while making a costly mistake swapping **#1 and #3** at the very top; and (2) because human eyes click Slot #1 **5× more often** than Slot #5 purely out of laziness (**Position Bias**), naive models lock yesterday's #1 item at the top forever!",
+      "So why not just set `Loss = -NDCG@5` in PyTorch or LightGBM? **Because `NDCG` depends on sorting (`1st, 2nd, 3rd place`)!** If Chunk A scores `0.81` (2nd place) and Chunk B scores `0.85` (1st place), nudging Chunk A from `0.81` to `0.82` **keeps it in 2nd place**—meaning `NDCG@5` changes by **exact `0.0000`**! Everywhere on a staircase, the slope \\(\\frac{\\partial \\text{NDCG}}{\\partial s_i} = 0\\) (flat zero, with infinite vertical cliffs at ties), leaving standard gradient descent completely blind! **LambdaMART** solves that calculus wall—and as you'll see below, it is *both* the hidden L2 ranker inside 2026 Enterprise RAG *and* the direct mathematical parent of `RLHF`, `DPO`, and DeepMind's `LiPO-\\lambda`!"
     ],
     analogyExpanded: [
-      "Imagine coaching an Olympic relay trials race with 10,000 runners where **only the Top 3 make the Olympic team**. A **Pointwise** coach spends all afternoon timing runners #6,000 through #9,500 to the thousandth of a second so their predicted finish times have low average error—while barely watching the photo-finish between 1st, 2nd, and 4th place!",
-      "**LambdaMART** (Burges, Microsoft Research) acts like a razor-sharp podium judge: for every pair of runners in the heat, it computes how much the **team's Olympic medal score (`NDCG@10`)** would jump if Runner A and Runner B swapped places! Swapping #45 and #46 changes `NDCG@10` by **`0.000`** (zero gradient—don't waste tree splits on them!). Swapping a great runner at #8 with a mediocre runner at #1 changes `NDCG@10` by **+0.38** (massive gradient—focus tree capacity right here!)."
+      "Imagine coaching an Olympic trials race with 10,000 runners where **only the Top 3 make the Olympic team**. A **Pointwise** coach spends all afternoon timing runners #6,000 through #9,500 to the thousandth of a second so their predicted finish times have low average error—while barely watching the photo-finish between 1st, 2nd, and 4th place!",
+      "**LambdaMART** bypasses writing a differentiable loss function altogether! Chris Burges realized: *'To train trees or neural nets, you don't actually need a loss surface—you ONLY need gradient arrows (\\(\\lambda\\)) telling each runner how hard to move UP or DOWN right now!'* For every pair of items \\((i, j)\\) on the same query, LambdaMART multiplies a smooth pairwise push by **\\(|\\Delta \\text{NDCG}_{ij}|\\)**—the exact jump in your Top-K score if Item \\(i\\) and Item \\(j\\) swapped seats right now! Swapping #39 and #40? \\(|\\Delta \\text{NDCG}@5| = 0 \\implies\\) **zero gradient, zero wasted splits!** Swapping the best answer buried at #9 with junk sitting at #1? Huge \\(|\\Delta \\text{NDCG}@5| \\implies\\) **massive upward rocket boost!**"
     ],
     ml101DeepDive: [
-      "Let's trace the three pillars of industrial ranking! First, **NDCG (Normalized Discounted Cumulative Gain)**: if item at rank position \\(k \\in \\{1..K\\}\\) has relevance grade \\(y_k \\in \\{0, 1, 2, 3\\}\\) (e.g., 0=skip, 1=click, 2=cart, 3=purchase), \\(\\text{DCG@K} = \\sum_{k=1}^K \\frac{2^{y_k} - 1}{\\log_2(k + 1)}\\). Notice the denominator \\(\\log_2(k+1)\\) discounts lower slots sharply—but because sorting indices isn't differentiable, you can't backprop through `NDCG` directly! **LambdaRank / LambdaMART** solves this by multiplying smooth pairwise Bradley-Terry logistic gradients by the exact discrete jump \\(|\\Delta \\text{NDCG}_{ij}|\\) caused by swapping items \\(i\\) and \\(j\\)!",
-      "Second, **The Universal 4-Stage Industrial Cascade** (balancing compute vs latency across 100M items in `<20 ms`): **Stage 0 (Retrieval, 100M → 1,000, ~4 ms):** Sparse BM25 + Two-Tower Dense ANN + Graph/Behavioral recall. **Stage 1 (L1 Pre-Ranker, 1,000 → 100, ~3 ms):** Small 50-tree GBDT or lightweight dot-product with cheap cached features. **Stage 2 (L2 Heavy Ranker, 100 → 20, ~7 ms):** Rich 600-tree `LambdaMART` / Deep Cross-Network (`DCNv2` / `DLRM`) with real-time user×item cross-features. **Stage 3 (Policy & Diversity Re-Ranker, 20 → 10, ~1 ms):** Deterministically enforces brand diversity (don't show 10 black Sony headphones!), inventory rules, ad auctions, and margin!",
-      "Third, **Defeating Position Bias (`P(Click) = P(Examine | pos) × P(Relevant | q, d)`)**: Train with `displayed_position` included as a dedicated additive branch (**PAL — Position-bias Aware Learning**) or weight clicks by **Inverse Examination Propensity `1 / P(Examine | pos)`**—and at **live serving time, set `displayed_position = 1` identically for ALL candidates** so every item is scored as if given a fair shot at Slot #1!"
+      "Let's trace the three pillars of industrial ranking! First, **NDCG & The Lambda Gradient**: if item at rank position \\(k \\in \\{1..K\\}\\) has relevance grade \\(y_k \\in \\{0, 1, 2, 3\\}\\) (e.g., 0=skip, 1=click, 2=cart, 3=purchase, or an LLM-judged RAG relevance grade!), \\(\\text{DCG@K} = \\sum_{k=1}^K \\frac{2^{y_k} - 1}{\\log_2(k + 1)}\\). For every pair \\(y_i > y_j\\) within the same query, LambdaMART computes pairwise force \\(\\lambda_{ij} = \\frac{-\\sigma}{1 + \\exp(\\sigma(s_i - s_j))} \\cdot |\\Delta \\text{NDCG}_{ij}|\\), sums each item's net upward/downward arrows \\(\\lambda_i = \\sum_j \\lambda_{ij}\\), and fits fast second-order GBDT trees (`MART`) directly to those arrows!",
+      "Second, **The Universal 4-Stage Industrial Cascade** (balancing compute vs latency across 100M items in `<20 ms`): **Stage 0 (Retrieval, 100M → 1,000, ~4 ms):** Sparse BM25 + Two-Tower Dense ANN + Graph recall. **Stage 1 (L1 Pre-Ranker, 1,000 → 100, ~3 ms):** Small 50-tree GBDT with cheap cached features. **Stage 2 (L2 Heavy Fusion Ranker, 100 → 20, ~7 ms):** Rich 600-tree `LambdaMART` (or neural `DCNv2` + Cross-Encoder features) combining text scores, freshness, authority, price, and personalization. **Stage 3 (Policy & Diversity Re-Ranker, 20 → 5, ~1 ms):** Enforces diversity, permissions, and business rules before showing results or feeding an LLM prompt!",
+      "Third, **Defeating Position Bias (`P(Click) = P(Examine | pos) × P(Relevant | q, d)`)**: Train with `displayed_position` isolated in a dedicated feature/tower (**PAL — Position-bias Aware Learning**) or weight clicks by **Inverse Examination Propensity `1 / P(Examine | pos)`**—and at **live serving time, set `displayed_position = 1` identically for ALL candidates** so every item gets a fair audition at Slot #1!"
     ],
+    modernGenAiBridge: {
+      heading: "Why Is LambdaMART Essential in 2026 GenAI, RAG, Agents & LLM Alignment?",
+      intro: "Far from being 'replaced by LLMs', LambdaMART (and its underlying LambdaLoss math) sits right inside five cutting-edge 2026 AI architectures:",
+      pillars: [
+        {
+          title: "1. The 'Secret L2 Fusion Brain' Inside Enterprise RAG & AI Search (Perplexity, Copilot, Glean)",
+          body: "Toy RAG ranks chunks using 1 score (Cosine or Cross-Encoder). Real enterprise RAG fails on text-only scores! If a user asks *'What is our parental leave policy?'*, an outdated 2021 Slack thread might score `0.94` on a Cross-Encoder while yesterday's official 2026 HR PDF scores `0.88`. Production AI search computes **25+ signals per chunk** (`dense_cosine`, `BM25`, `cross_encoder_score`, `doc_freshness_days`, `authority_tier`, `citation_thumbs_up_rate`) and uses a **2ms `LambdaMART` L2 Fusion Ranker** to pick the exact Top 5 chunks that enter the LLM's context window!"
+        },
+        {
+          title: "2. Direct Mathematical Parent of RLHF, DPO & Google DeepMind's LiPO-λ (Chapter 20!)",
+          body: "Compare RankNet/LambdaMART's pairwise probability \\(P(d_i \\succ d_j \\mid q) = \\sigma(s_i - s_j)\\) against RLHF & DPO's preference formula \\(P(y_w \\succ y_l \\mid x) = \\sigma(r(x, y_w) - r(x, y_l))\\)—**they are the exact same Bradley-Terry equation!** Better yet, Google DeepMind's **`LiPO-\\lambda` (Listwise Preference Optimization, 2024–2025)** explicitly multiplies LLM alignment gradients by **LambdaMART's exact \\(|\\Delta \\text{NDCG}|\\) weights** over ranked lists of 8 candidate LLM replies, beating standard DPO!"
+        },
+        {
+          title: "3. 'LLM-as-Teacher → LambdaMART-as-Student' Distillation (Chapter 29)",
+          body: "Instead of paying human raters for months, 2026 search & commerce teams run a **Frontier Reasoning LLM (`GPT-4o` / `Claude` / `DeepSeek-R1`) offline** to grade 500,000 tricky `(Query, Item)` pairs on a `0–4` rubric, then train **online `LambdaMART`** on those LLM grades—getting frontier world-knowledge at **50,000 QPS and 2ms CPU latency**!"
+        },
+        {
+          title: "4. Agentic MCP Tool & Memory Routing (500+ Tools → Top 5 Tools)",
+          body: "Stuffing 400 MCP tool JSON schemas into an agent prompt breaks Prefix Caching (Ch. 8) and burns 35K tokens. Production agent routers use hybrid recall + `NDCG@5`-trained LTR rankers to inject only the top 5 tools needed for the current step."
+        },
+        {
+          title: "5. 'LambdaLoss' Inside Deep GPU Neural Rankers (YouTube / TikTok / Meta)",
+          body: "Even when hyperscale video feeds swap `MART` (trees) for massive GPU neural networks (`Two-Tower` + `DLRM` / `DCNv2`) to learn billion-ID embeddings, they STILL train those neural nets using **`LambdaLoss`**—the exact neural generalization of LambdaMART's \\(|\\Delta \\text{NDCG}|\\) swap weights!"
+        }
+      ]
+    },
     toyExample: {
       title: "Why |ΔNDCG| Gradients Beat Pointwise MSE + The Position-1 Feature Trick",
       prose: [
@@ -484,3 +510,70 @@ Object.assign(window.DEEP_CHAPTERS, {
     ]
   }
 });
+
+// Add 2026 GenAI & LLM Architecture Bridges across all remaining Module 6 Decision-Model Chapters (24–27, 29–31)
+(function attachGenAiBridges() {
+  const bridges = {
+    24: {
+      heading: "How Tabular GBDTs Partner With 2026 LLMs & Foundation Models",
+      intro: "In modern 2026 architectures, GBDTs and LLMs aren't competitors—they form a two-stage relay:",
+      pillars: [
+        { title: "1. Offline LLM Feature Factory → Online 1.5ms LightGBM", body: "Use an 8B/70B LLM asynchronously at ingestion time to extract clean structured columns (`warranty_months`, `is_refurbished`, `brand_tier`, `16-d PCA embedding`) from raw messy HTML/reviews, then serve 50,000 QPS online via LightGBM on CPU for pennies!" },
+        { title: "2. Tabular Foundation Models (`TabPFN v2`)", body: "On small tables (`< 10,000` rows), in-context Transformer tabular foundation models like `TabPFN v2` now rival GBDTs in a single forward pass—while `LightGBM`/`CatBoost` remain undisputed kings on million-row production logs." }
+      ]
+    },
+    25: {
+      heading: "How Cost-Sensitive Calibration Powers 2026 LLM Agents & Routers",
+      intro: "Every autonomous LLM tool call or escalation router is a cost-sensitive decision under uncertainty:",
+      pillars: [
+        { title: "1. Calibrating Token `logprobs` for Autonomous Action Gates", body: "Raw LLM verbalized confidence ('I am 95% sure') is badly overconfident. Calibrating token `logprobs` (Platt/Isotonic) lets an agent auto-execute safe actions when \\(\\hat{p}_{\\text{cal}} \\ge p^*\\) and ask for human confirmation when expected error cost \\(C_{\\text{FN}}\\) is high!" },
+        { title: "2. Optimal Escalation Cutoffs in Reasoning Cascades (`o3` / `DeepSeek-R1`)", body: "Deciding whether a `12ms` small model's answer is good enough vs paying `$0.05` to invoke a slow thinking model uses the exact Bayes threshold \\(p^* = C_{\\text{escalate}} / L_{\\text{mistake}}\\)!" }
+      ]
+    },
+    26: {
+      heading: "How Causal Uplift Governs Proactive 2026 AI Copilots & Assistants",
+      intro: "Whenever an AI assistant proactively interrupts or nudges a user, predictive correlation misleads teams:",
+      pillars: [
+        { title: "1. Measuring True Incremental Lift of Proactive AI Popups", body: "Showing an AI Shopping Copilot popup to high-intent buyers looks like '38% conversion!'—until Causal Uplift reveals 36% were **Sure Things** (buying anyway!) while aggressive popups annoyed **Sleeping Dogs** into bouncing!" },
+        { title: "2. LLMs as Confounder Extractors for Double Machine Learning (DML)", body: "Modern causal pipelines use text embeddings & LLM-extracted intent from support transcripts as rich deconfounding controls \\(X\\) inside `EconML` Double ML!" }
+      ]
+    },
+    27: {
+      heading: "How Contextual Bandits Optimize 2026 Prompts, Models & Agent Policies",
+      intro: "Static A/B tests are too slow when new foundation models, prompts, and RAG configs ship every week:",
+      pillars: [
+        { title: "1. Dynamic Multi-LLM & Prompt Routing (`Thompson Sampling`)", body: "Route live user queries across candidate system prompts or model providers (`Claude` vs `GPT` vs `Gemini`) conditioned on query type \\(x\\)—automatically converging on the highest thumbs-up/lowest-cost model per domain!" },
+        { title: "2. Counterfactual Prompt Replay via IPS", body: "By logging selection propensities \\(p_{\\text{log}}\\), teams evaluate new RAG/ranking policies offline on yesterday's traffic before exposing live users." }
+      ]
+    },
+    29: {
+      heading: "How Distillation & Routing Define the 2026 Frontier AI Stack",
+      intro: "Virtually every profitable 2026 AI product runs a Teacher-to-Student flywheel:",
+      pillars: [
+        { title: "1. Reasoning Trace Distillation (`DeepSeek-R1` → `7B/8B` Fast Models)", body: "Sampling verified `<think>...</think>` chains from a massive 671B MoE Teacher and distilling them into an 8B Student transfers multi-step reasoning at 1/30th the serving cost!" },
+        { title: "2. Difficulty-Aware Test-Time Compute Routers", body: "Lightweight ModernBERT routers inspect query complexity in `5 ms`—setting `thinking_budget = 0` on easy lookups and `thinking_budget = 4096` only on gnarly math/code bugs." }
+      ]
+    },
+    30: {
+      heading: "How Graph Conflation Powers 2026 GraphRAG & Agent Memory",
+      intro: "Modern LLMs build knowledge graphs (`GraphRAG`) and persistent user memories that suffer the exact same Over-Merge traps:",
+      pillars: [
+        { title: "1. GraphRAG Entity Deduplication", body: "When an LLM extracts entities across 10,000 company docs (`'Project Apollo'`, `'Apollo v2'`, `'Apollo Client SDK'`), naive single-link merging collapses distinct projects into one hallucinated node—solved via Correlation Clustering!" },
+        { title: "2. Listwise LLM Cluster Validators", body: "After cheap Blocking + Pairwise GBDT/Bi-Encoder scoring, running a **Listwise LLM Judge** strictly on suspicious bridge clusters (`high price/attribute variance`) fixes Over-Conflation at minimal token cost!" }
+      ]
+    },
+    31: {
+      heading: "How Leakage, Skew & Drift Hit 2026 LLM & RAG Systems",
+      intro: "Silent MLOps killers strike GenAI pipelines in three modern disguises:",
+      pillars: [
+        { title: "1. Benchmark Contamination = The LLM Version of Data Leakage", body: "Evaluating a model on public benchmarks (`GSM8K`, `HumanEval`) leaked into pretraining web scrapes produces a fake `95%` offline score that collapses on private company code—always maintain private, time-stamped eval sets!" },
+        { title: "2. Silent Cloud API Model Drift & RAG Index Decay", body: "Closed API endpoints update weights/quantization silently, shifting JSON verbosity or refusal rates overnight—monitor daily output length, tool-call distribution **PSI**, and Conformal Judge pass rates!" }
+      ]
+    }
+  };
+  Object.entries(bridges).forEach(([id, b]) => {
+    if (window.DEEP_CHAPTERS && window.DEEP_CHAPTERS[id]) {
+      window.DEEP_CHAPTERS[id].modernGenAiBridge = b;
+    }
+  });
+})();
