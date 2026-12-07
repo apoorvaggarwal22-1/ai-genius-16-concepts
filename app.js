@@ -1,0 +1,475 @@
+// Main Application Controller: Concept Lab, System Architecture Map, & Diagnostic Quiz
+window.App = {
+  state: {
+    view: "lab", // "lab" | "map" | "quiz"
+    currentId: 1,
+    levelFilter: "ALL",
+    searchQuery: "",
+    explored: new Set([1]),
+    mastered: new Set(),
+    quizAnswers: {}
+  },
+
+  init() {
+    this.renderSidebar();
+    this.renderMain();
+    this.updateProgress();
+    window.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT") return;
+      if (this.state.view === "lab") {
+        if (e.key === "ArrowRight" && this.state.currentId < 16) this.selectConcept(this.state.currentId + 1);
+        if (e.key === "ArrowLeft" && this.state.currentId > 1) this.selectConcept(this.state.currentId - 1);
+      }
+    });
+  },
+
+  setView(view) {
+    this.state.view = view;
+    ["lab", "map", "quiz"].forEach(v => {
+      const btn = document.getElementById("tab-" + v);
+      if (btn) btn.classList.toggle("active", v === view);
+    });
+    this.renderMain();
+  },
+
+  setLevelFilter(lvl) {
+    this.state.levelFilter = lvl;
+    const chips = document.querySelectorAll("#level-filters .filter-chip");
+    const mapOrder = ["ALL", "L1", "L2", "L3", "L4"];
+    chips.forEach((ch, idx) => ch.classList.toggle("active", mapOrder[idx] === lvl));
+    this.renderSidebar();
+  },
+
+  onSearch(q) {
+    this.state.searchQuery = q.trim().toLowerCase();
+    this.renderSidebar();
+  },
+
+  selectConcept(id) {
+    this.state.currentId = id;
+    this.state.explored.add(id);
+    const sb = document.getElementById("sidebar");
+    if (sb) sb.classList.remove("drawer-open");
+    if (this.state.view !== "lab") {
+      this.setView("lab");
+    } else {
+      this.renderSidebar();
+      this.renderMain();
+    }
+    this.updateProgress();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  },
+
+  toggleMastered(id) {
+    if (this.state.mastered.has(id)) this.state.mastered.delete(id);
+    else this.state.mastered.add(id);
+    this.renderSidebar();
+    this.renderMain();
+    this.updateProgress();
+  },
+
+  updateProgress() {
+    const count = Math.max(this.state.explored.size, this.state.mastered.size);
+    const lbl = document.getElementById("progress-label");
+    const fill = document.getElementById("progress-fill");
+    if (lbl) lbl.textContent = `${this.state.explored.size} / 16 Explored (${this.state.mastered.size} Mastered)`;
+    if (fill) fill.style.width = `${(this.state.explored.size / 16) * 100}%`;
+  },
+
+  renderSidebar() {
+    const list = document.getElementById("nav-list");
+    if (!list) return;
+    const q = this.state.searchQuery;
+    const lf = this.state.levelFilter;
+
+    const filtered = window.CONCEPTS_DATA.filter(c => {
+      if (lf !== "ALL" && c.level !== lf) return false;
+      if (!q) return true;
+      const hay = `${c.title} ${c.tagline} ${c.mlBridge} ${c.levers.join(" ")}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+    const groups = [
+      { key: "L1", label: "L1 — Starter (ML → LLM Core)" },
+      { key: "L2", label: "L2 — Intermediate (Prod Stack)" },
+      { key: "L3", label: "L3 — Advanced (Scale & Speed)" },
+      { key: "L4", label: "L4 — Genius (Proofs & Distributed)" }
+    ];
+
+    let html = "";
+    groups.forEach(g => {
+      const items = filtered.filter(c => c.level === g.key);
+      if (!items.length) return;
+      html += `<div class="nav-group-header">${g.label}</div>`;
+      items.forEach(c => {
+        const isAct = this.state.view === "lab" && this.state.currentId === c.id;
+        const isMast = this.state.mastered.has(c.id);
+        html += `
+          <button class="nav-item ${isAct ? "active" : ""}" onclick="App.selectConcept(${c.id})">
+            <div class="nav-num lvl-${c.level}">${c.id}</div>
+            <div class="nav-text">
+              <div class="nav-title">${c.title}</div>
+              <div class="nav-sub">${c.tagline}</div>
+            </div>
+            ${isMast ? `<span class="mastered-dot" title="Mastered"></span>` : ""}
+          </button>`;
+      });
+    });
+
+    list.innerHTML = html || `<div style="padding:14px;font-size:12px;color:#64748b">No matching concepts found.</div>`;
+    const mj = document.getElementById("mobile-quick-jump");
+    if (mj) {
+      mj.innerHTML = window.CONCEPTS_DATA.map(c =>
+        `<option value="${c.id}" ${c.id === this.state.currentId ? "selected" : ""}>[${c.level}] #${c.id}. ${c.title} — ${c.tagline.slice(0, 42)}...</option>`
+      ).join("");
+    }
+  },
+
+  renderMain() {
+    const stage = document.getElementById("main-stage");
+    if (!stage) return;
+
+    if (this.state.view === "map") {
+      this.renderArchitectureMap(stage);
+      return;
+    }
+    if (this.state.view === "quiz") {
+      this.renderQuiz(stage);
+      return;
+    }
+
+    const c = window.CONCEPTS_DATA.find(x => x.id === this.state.currentId) || window.CONCEPTS_DATA[0];
+    const deep = (window.DEEP_CHAPTERS && window.DEEP_CHAPTERS[c.id]) || null;
+    const cw = (window.CODE_WALKTHROUGHS && window.CODE_WALKTHROUGHS[c.id]) || null;
+    const isMast = this.state.mastered.has(c.id);
+
+    stage.innerHTML = `
+      <section class="concept-hero">
+        <div style="max-width:780px">
+          <div class="hero-meta">
+            <span class="badge lvl-${c.level}">${c.level} · ${c.levelTitle.toUpperCase()} · CONCEPT ${c.id} OF 16</span>
+            ${c.levers.map(l => `<span class="tag-pill">${l}</span>`).join("")}
+          </div>
+          <h2>${c.id}. ${c.title}</h2>
+          <p class="concept-tagline">${c.tagline}</p>
+        </div>
+        <div class="hero-actions">
+          <button class="btn ${isMast ? "btn-success" : ""}" onclick="App.toggleMastered(${c.id})">
+            ${isMast ? "✓ Mastered" : "☆ Mark Mastered"}
+          </button>
+          ${c.id > 1 ? `<button class="btn" onclick="App.selectConcept(${c.id - 1})">← #${c.id - 1}</button>` : ""}
+          ${c.id < 16 ? `<button class="btn btn-primary" onclick="App.selectConcept(${c.id + 1})">Next #${c.id + 1} →</button>` : ""}
+        </div>
+      </section>
+
+      <!-- SECTION 1: THE BIG IDEA & PLAIN-ENGLISH STORY -->
+      <section class="chapter-section">
+        <div class="section-eyebrow" style="color:var(--accent-blue)">Part 1 · Plain-English Intuition</div>
+        <h3>What Problem Does ${c.title} Actually Solve?</h3>
+        <div class="prose-block">
+          ${deep ? deep.intuitionStory.map(p => `<p>${p}</p>`).join("") : `<p>${c.mlBridge}</p>`}
+        </div>
+        <div class="analogy-callout">
+          <div class="analogy-callout-title">💡 Everyday Mental Model</div>
+          ${deep ? deep.analogyExpanded.map(p => `<p>${p}</p>`).join("") : `<p>${c.analogy}</p>`}
+        </div>
+      </section>
+
+      <!-- SECTION 2: BRIDGING FROM ML 101 + TOY WORKED EXAMPLE -->
+      <section class="chapter-section">
+        <div class="section-eyebrow" style="color:var(--accent-indigo)">Part 2 · From Your ML 101 Foundations to Modern LLMs</div>
+        <h3>How This Connects to Basic Machine Learning</h3>
+        <div class="prose-block">
+          ${deep ? deep.ml101DeepDive.map(p => `<p>${p}</p>`).join("") : `<p>${c.mlBridge}</p>`}
+        </div>
+        ${deep && deep.toyExample ? `
+          <div class="toy-example-box">
+            <div class="toy-example-title">🔢 Worked Toy Example With Small Numbers: ${deep.toyExample.title}</div>
+            ${deep.toyExample.prose.map(p => `<p>${p}</p>`).join("")}
+            <div class="toy-math-trace">${deep.toyExample.trace}</div>
+          </div>
+        ` : ""}
+      </section>
+
+      <!-- SECTION 3: INTERACTIVE WORKING PROTOTYPE -->
+      <section class="sim-panel">
+        <div class="sim-header">
+          <div class="sim-title-group">
+            <span class="live-dot"></span>
+            <div>
+              <h3>Part 3 · Interactive Lab: ${c.simTitle}</h3>
+              <div class="sim-subtitle">${c.simSubtitle}</div>
+            </div>
+          </div>
+          <span class="tag-pill">Live Simulator #${c.id}</span>
+        </div>
+        <div class="sim-body">
+          ${deep && deep.guidedExperiments ? `
+            <div class="lab-experiments-box">
+              <div class="lab-experiments-title">🧪 3 Hands-On Experiments to Try Below (Step-by-Step)</div>
+              <ol class="lab-experiments-list">
+                ${deep.guidedExperiments.map(exp => `<li>${exp}</li>`).join("")}
+              </ol>
+            </div>
+          ` : ""}
+          <div id="sim-mount"></div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: UNDER THE HOOD & EQUATION DECODER -->
+      <section class="chapter-section">
+        <div class="section-eyebrow" style="color:var(--accent-amber)">Part 4 · Under the Hood & Equation Decoder</div>
+        <h3>Step-by-Step Mechanics & What Every Math Symbol Means</h3>
+        <ol class="expanded-steps" style="margin-bottom:20px">
+          ${(deep ? deep.detailedSteps : c.howItWorks).map((step, i) => `
+            <li>
+              <span class="expanded-step-num">${i + 1}</span>
+              <div class="expanded-step-body">${step}</div>
+            </li>`).join("")}
+        </ol>
+
+        <div class="prose-block">
+          <p>${deep ? deep.mathNarrative : c.mathSummary}</p>
+        </div>
+        <div class="formula-box" style="font-size:13px;padding:13px 16px;margin-top:10px">${c.formula}</div>
+        ${deep && deep.symbols ? `
+          <table class="symbol-table">
+            <thead>
+              <tr><th>Symbol / Term</th><th>Plain-English Meaning</th></tr>
+            </thead>
+            <tbody>
+              ${deep.symbols.map(([sym, desc]) => `<tr><td>${sym}</td><td>${desc}</td></tr>`).join("")}
+            </tbody>
+          </table>
+        ` : ""}
+      </section>
+
+      <!-- SECTION 5: FULL PRODUCTION WAR STORY -->
+      <section class="chapter-section" style="border-color:rgba(251,191,36,0.38);background:linear-gradient(145deg, rgba(22,31,51,0.96), rgba(38,28,22,0.45))">
+        <div class="section-eyebrow" style="color:var(--accent-amber)">Part 5 · Real-World Production Case Study</div>
+        <h3>How Teams Learn This the Hard Way in Production</h3>
+        <div class="prose-block">
+          ${deep ? deep.warStoryExpanded.map(p => `<p>${p}</p>`).join("") : `<p>${c.warStory}</p>`}
+        </div>
+      </section>
+
+      <!-- SECTION 6: ENGINEERING DECISION GUIDE & CODE -->
+      <section class="chapter-section">
+        <div class="section-eyebrow" style="color:var(--accent-emerald)">Part 6 · Engineering Playbook & Decision Guide</div>
+        <h3>When to Reach For ${c.title} — and Pitfalls to Avoid</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:18px;margin-bottom:20px">
+          <div>
+            <div style="font-size:13px;font-weight:800;color:var(--accent-emerald);margin-bottom:10px;letter-spacing:0.04em">✅ WHEN THIS IS THE RIGHT TOOL:</div>
+            <ul class="expanded-list">
+              ${(deep ? deep.whenToUseExpanded : c.whenToUse).map(w => `<li style="border-left-color:var(--accent-emerald)">${w}</li>`).join("")}
+            </ul>
+          </div>
+          <div>
+            <div style="font-size:13px;font-weight:800;color:var(--accent-rose);margin-bottom:10px;letter-spacing:0.04em">⚠️ SUBTLE TRAPS & WHEN TO SKIP IT:</div>
+            <ul class="expanded-list">
+              ${(deep ? deep.trapsExpanded : c.whenNotOrTrap).map(t => `<li style="border-left-color:var(--accent-rose)">${t}</li>`).join("")}
+            </ul>
+          </div>
+        </div>
+
+        <div style="font-size:13px;font-weight:800;color:var(--accent-blue);margin-bottom:8px;letter-spacing:0.04em">🛠️ QUICK PRODUCTION CLI / API CHEAT-SHEET:</div>
+        <div class="code-snippet" style="font-size:12.5px">${this.escapeHtml(c.codePlaybook)}</div>
+      </section>
+
+      <!-- SECTION 7: INTERACTIVE LINE-BY-LINE CODE WALKTHROUGH -->
+      ${cw ? this.renderCodeWalkthroughSection(c, cw) : ""}
+
+      <div class="bottom-nav">
+        <div>
+          ${c.id > 1 ? `<button class="btn" onclick="App.selectConcept(${c.id - 1})">← Previous: #${c.id - 1} ${window.CONCEPTS_DATA[c.id - 2].title}</button>` : `<span></span>`}
+        </div>
+        <div style="font-size:12.5px;color:#94a3b8">Use ← and → keyboard keys anytime to flip chapters</div>
+        <div>
+          ${c.id < 16
+            ? `<button class="btn btn-primary" onclick="App.selectConcept(${c.id + 1})">Next Chapter: #${c.id + 1} ${window.CONCEPTS_DATA[c.id].title} →</button>`
+            : `<button class="btn btn-primary" onclick="App.setView('quiz')">Take the Production Incidents Quiz →</button>`}
+        </div>
+      </div>
+    `;
+
+    const mount = document.getElementById("sim-mount");
+    if (mount && window.Simulators && window.Simulators[c.id]) {
+      window.Simulators[c.id].render(mount);
+    }
+  },
+
+  renderArchitectureMap(stage) {
+    stage.innerHTML = `
+      <section class="concept-hero">
+        <div>
+          <div class="hero-meta"><span class="badge lvl-L4">UNIFIED MENTAL MODEL</span></div>
+          <h2>Where All 16 Concepts Live Inside One Production AI System</h2>
+          <p class="concept-tagline">Instead of memorizing 16 isolated tricks, trace a single user request from raw text → RAG → GPU Cluster → Decoding → Safety Wrapper. Click any card to launch its interactive simulator!</p>
+        </div>
+      </section>
+
+      <div class="arch-stage">
+        ${window.ARCH_LANES.map(lane => `
+          <div class="arch-lane" style="border-left:4px solid ${lane.color}">
+            <div class="arch-lane-title" style="color:${lane.color}">${lane.title}</div>
+            <div class="arch-nodes">
+              ${lane.items.map(id => {
+                const c = window.CONCEPTS_DATA.find(x => x.id === id);
+                return `
+                  <button class="arch-node" onclick="App.selectConcept(${c.id})">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+                      <span class="badge lvl-${c.level}">${c.level} · #${c.id}</span>
+                      <span style="font-size:11px;color:#38bdf8">Open Lab →</span>
+                    </div>
+                    <div style="font-size:14px;font-weight:700;color:#fff;margin-bottom:3px">${c.title}</div>
+                    <div style="font-size:11.5px;color:#94a3b8">${c.tagline}</div>
+                  </button>`;
+              }).join("")}
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  },
+
+  renderQuiz(stage) {
+    const answeredCount = Object.keys(this.state.quizAnswers).length;
+    const correctCount = Object.entries(this.state.quizAnswers).filter(([idx, ans]) => window.QUIZ_DATA[idx].answer === ans).length;
+
+    stage.innerHTML = `
+      <section class="concept-hero">
+        <div>
+          <div class="hero-meta"><span class="badge lvl-L3">PRODUCTION DIAGNOSTIC DRILL</span></div>
+          <h2>8 Real-World AI Outages — Diagnose the Root Concept</h2>
+          <p class="concept-tagline">Test whether you can spot these 16 concepts in the wild when latency spikes, bills 10×, or models collapse.</p>
+        </div>
+        <div class="kpi-box" style="min-width:190px">
+          <div class="kpi-label">Diagnostic Score</div>
+          <div class="kpi-value" style="color:#34d399">${correctCount} / ${window.QUIZ_DATA.length}</div>
+          <div class="kpi-sub">${answeredCount} of ${window.QUIZ_DATA.length} incidents triaged</div>
+        </div>
+      </section>
+
+      ${window.QUIZ_DATA.map((item, qIdx) => {
+        const picked = this.state.quizAnswers[qIdx];
+        const hasAnswered = picked !== undefined;
+        return `
+          <div class="quiz-card">
+            <div style="font-size:14px;font-weight:700;color:#f8fafc">${item.q}</div>
+            <div class="quiz-options">
+              ${item.options.map((opt, oIdx) => {
+                let cls = "";
+                if (hasAnswered) {
+                  if (oIdx === item.answer) cls = "correct";
+                  else if (oIdx === picked) cls = "wrong";
+                }
+                return `<button class="quiz-opt ${cls}" onclick="App.answerQuiz(${qIdx}, ${oIdx})">${opt}</button>`;
+              }).join("")}
+            </div>
+            ${hasAnswered ? `
+              <div style="margin-top:12px;padding:11px 14px;border-radius:8px;background:rgba(56,189,248,0.09);border-left:3px solid ${picked === item.answer ? "#10b981" : "#f43f5e"};font-size:12.5px;color:#e2e8f0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+                <span><strong>${picked === item.answer ? "✓ Spot on!" : "✗ Root Cause:"}</strong> ${item.explain}</span>
+                <button class="btn" onclick="App.selectConcept(${item.conceptId})">Open Lab #${item.conceptId} →</button>
+              </div>
+            ` : ""}
+          </div>`;
+      }).join("")}
+    `;
+  },
+
+  answerQuiz(qIdx, oIdx) {
+    this.state.quizAnswers[qIdx] = oIdx;
+    this.renderMain();
+  },
+
+  renderCodeWalkthroughSection(c, cw) {
+    const codeLines = cw.code.split("\n");
+    return `
+      <section class="chapter-section" id="part-7-code" style="border-color:rgba(56,189,248,0.4)">
+        <div class="code-walkthrough-header">
+          <div>
+            <div class="section-eyebrow" style="color:var(--accent-blue)">Part 7 · Annotated Code Walkthrough (Line-by-Line Linked to Theory)</div>
+            <h3 style="margin-bottom:4px">${cw.title}</h3>
+          </div>
+          <button class="btn" id="copy-cw-btn" onclick="App.copyWalkthroughCode(${c.id})">📋 Copy Full Python Snippet</button>
+        </div>
+
+        <div class="prose-block" style="margin-bottom:14px">
+          <p>${cw.intro}</p>
+          <p style="font-size:13.2px;color:var(--accent-amber)">💡 <strong>Interactive Tip:</strong> Click any <em>Line-by-Line Explanation Card</em> below (or click any line inside the code editor) to spotlight those exact lines and trace how the code maps back to Parts 1–5!</p>
+        </div>
+
+        <div class="numbered-code-box" id="cw-code-box">
+          ${codeLines.map((line, idx) => {
+            const ln = idx + 1;
+            return `
+              <div class="code-line-row" data-ln="${ln}" onclick="App.onLineClick(${ln})">
+                <span class="code-line-num">${String(ln).padStart(2, "0")}</span>
+                <span class="code-line-text">${this.escapeHtml(line) || " "}</span>
+              </div>`;
+          }).join("")}
+        </div>
+
+        <div style="font-size:13px;font-weight:800;color:#a5b4fc;margin-bottom:10px;letter-spacing:0.05em">
+          🔍 LINE-BY-LINE EXPLANATION & CROSS-REFERENCES TO EARLIER SECTIONS:
+        </div>
+        <div class="annotations-stack" id="cw-ann-stack">
+          ${cw.annotations.map((ann, aIdx) => {
+            const snippetSlice = codeLines.slice(ann.start - 1, ann.end).join("\n");
+            const rangeLabel = ann.start === ann.end ? `Line ${String(ann.start).padStart(2, "0")}` : `Lines ${String(ann.start).padStart(2, "0")}–${String(ann.end).padStart(2, "0")}`;
+            return `
+              <div class="annotation-card" data-aidx="${aIdx}" data-start="${ann.start}" data-end="${ann.end}" onclick="App.highlightRange(${ann.start}, ${ann.end}, ${aIdx})">
+                <div class="ann-top-bar">
+                  <span class="ann-lines-badge">${rangeLabel}</span>
+                  <span class="ann-ref-pill">🔗 ${ann.ref}</span>
+                </div>
+                <div class="ann-code-echo">${this.escapeHtml(snippetSlice)}</div>
+                <div class="ann-body-text">${ann.explain}</div>
+              </div>`;
+          }).join("")}
+        </div>
+      </section>
+    `;
+  },
+
+  highlightRange(start, end, aIdx) {
+    document.querySelectorAll("#cw-code-box .code-line-row").forEach(row => {
+      const ln = +row.getAttribute("data-ln");
+      row.classList.toggle("highlighted", ln >= start && ln <= end);
+    });
+    document.querySelectorAll("#cw-ann-stack .annotation-card").forEach(card => {
+      card.classList.toggle("active-ann", +card.getAttribute("data-aidx") === aIdx);
+    });
+  },
+
+  onLineClick(ln) {
+    const cards = Array.from(document.querySelectorAll("#cw-ann-stack .annotation-card"));
+    const match = cards.find(card => ln >= +card.getAttribute("data-start") && ln <= +card.getAttribute("data-end"));
+    if (match) {
+      const s = +match.getAttribute("data-start");
+      const e = +match.getAttribute("data-end");
+      const aIdx = +match.getAttribute("data-aidx");
+      this.highlightRange(s, e, aIdx);
+      match.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  },
+
+  copyWalkthroughCode(id) {
+    const cw = window.CODE_WALKTHROUGHS && window.CODE_WALKTHROUGHS[id];
+    if (!cw) return;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(cw.code);
+      const btn = document.getElementById("copy-cw-btn");
+      if (btn) {
+        btn.textContent = "✓ Copied!";
+        setTimeout(() => { btn.textContent = "📋 Copy Full Python Snippet"; }, 1800);
+      }
+    }
+  },
+
+  escapeHtml(str) {
+    return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+};
+
+window.addEventListener("DOMContentLoaded", () => window.App.init());

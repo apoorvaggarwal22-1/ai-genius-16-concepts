@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>16 AI Genius Concepts — Interactive ML-to-Production Prototype</title>
+  <link rel="stylesheet" href="styles.css?v=6" />
+</head>
+<body>
+  <header class="top-header">
+    <div class="brand-group">
+      <div class="brand-badge">16</div>
+      <div class="brand-title">
+        <h1>AI Genius Concepts — Interactive Lab</h1>
+        <p>From ML 101 Basics (Matrices, Softmax, Gradients) to Production LLM Systems</p>
+      </div>
+    </div>
+
+    <nav class="mode-tabs" role="tablist">
+      <button class="mode-tab active" id="tab-lab" onclick="App.setView('lab')">Interactive Lab (1–16)</button>
+      <button class="mode-tab" id="tab-map" onclick="App.setView('map')">System Architecture Map</button>
+      <button class="mode-tab" id="tab-quiz" onclick="App.setView('quiz')">Production Incidents Quiz</button>
+    </nav>
+
+    <div class="progress-pill" title="Track how many of the 16 concepts you have explored & mastered">
+      <span id="progress-label">1 / 16 Explored</span>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-shell" id="shell-container">
+    <aside class="sidebar" id="sidebar">
+      <div class="mobile-drawer-bar">
+        <select id="mobile-quick-jump" style="flex:1" onchange="App.selectConcept(+this.value)"></select>
+        <button class="btn" onclick="document.getElementById('sidebar').classList.toggle('drawer-open')">☰ Filter / Search</button>
+      </div>
+      <input
+        type="text"
+        id="search-input"
+        class="search-box"
+        placeholder="Search concept, symptom, or math..."
+        oninput="App.onSearch(this.value)"
+      />
+      <div class="level-filters" id="level-filters">
+        <button class="filter-chip active" onclick="App.setLevelFilter('ALL')">All (16)</button>
+        <button class="filter-chip" onclick="App.setLevelFilter('L1')">L1 Starter</button>
+        <button class="filter-chip" onclick="App.setLevelFilter('L2')">L2 Interm.</button>
+        <button class="filter-chip" onclick="App.setLevelFilter('L3')">L3 Adv.</button>
+        <button class="filter-chip" onclick="App.setLevelFilter('L4')">L4 Genius</button>
+      </div>
+      <div class="nav-list" id="nav-list"></div>
+    </aside>
+
+    <main class="main-stage" id="main-stage"></main>
+  </div>
+
+  <script src="data-concepts.js?v=6"></script>
+  <script src="deep-chapters-1-8.js?v=6"></script>
+  <script src="deep-chapters-9-16.js?v=6"></script>
+  <script src="code-walkthroughs-1-8.js?v=6"></script>
+  <script src="code-walkthroughs-9-16.js?v=6"></script>
+  <script src="simulators-l1.js?v=6"></script>
+  <script src="simulators-l2.js?v=6"></script>
+  <script src="simulators-l3.js?v=6"></script>
+  <script src="simulators-l4.js?v=6"></script>
+  <script src="app.js?v=6"></script>
+</body>
+</html>
