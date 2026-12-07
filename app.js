@@ -162,8 +162,19 @@ window.App = {
         </div>
       </section>
 
+      <!-- QUICK-JUMP BAR SO SIMULATOR & CODE WALKTHROUGH ARE OBVIOUS AT THE TOP -->
+      <nav class="chapter-jump-bar" aria-label="Chapter sections">
+        <span style="font-size:11px;font-weight:700;color:var(--text-dim);text-transform:uppercase;margin-right:4px">Jump to:</span>
+        <button class="jump-pill" onclick="App.scrollToSection('part-1-intuition')">1. Intuition</button>
+        <button class="jump-pill" onclick="App.scrollToSection('part-2-ml101')">2. ML 101 & Toy Math</button>
+        <button class="jump-pill" onclick="App.scrollToSection('part-3-sim')">🧪 3. Interactive Simulator</button>
+        <button class="jump-pill" onclick="App.scrollToSection('part-4-hood')">4. Equations</button>
+        <button class="jump-pill" onclick="App.scrollToSection('part-5-story')">5. Case Study</button>
+        <button class="jump-pill jump-pill-code" onclick="App.scrollToSection('part-7-code')">💻 7. Line-by-Line Code & Explanation</button>
+      </nav>
+
       <!-- SECTION 1: THE BIG IDEA & PLAIN-ENGLISH STORY -->
-      <section class="chapter-section">
+      <section class="chapter-section" id="part-1-intuition">
         <div class="section-eyebrow" style="color:var(--accent-blue)">Part 1 · Plain-English Intuition</div>
         <h3>What Problem Does ${c.title} Actually Solve?</h3>
         <div class="prose-block">
@@ -176,7 +187,7 @@ window.App = {
       </section>
 
       <!-- SECTION 2: BRIDGING FROM ML 101 + TOY WORKED EXAMPLE -->
-      <section class="chapter-section">
+      <section class="chapter-section" id="part-2-ml101">
         <div class="section-eyebrow" style="color:var(--accent-indigo)">Part 2 · From Your ML 101 Foundations to Modern LLMs</div>
         <h3>How This Connects to Basic Machine Learning</h3>
         <div class="prose-block">
@@ -192,7 +203,7 @@ window.App = {
       </section>
 
       <!-- SECTION 3: INTERACTIVE WORKING PROTOTYPE -->
-      <section class="sim-panel">
+      <section class="sim-panel" id="part-3-sim">
         <div class="sim-header">
           <div class="sim-title-group">
             <span class="live-dot"></span>
@@ -217,7 +228,7 @@ window.App = {
       </section>
 
       <!-- SECTION 4: UNDER THE HOOD & EQUATION DECODER -->
-      <section class="chapter-section">
+      <section class="chapter-section" id="part-4-hood">
         <div class="section-eyebrow" style="color:var(--accent-amber)">Part 4 · Under the Hood & Equation Decoder</div>
         <h3>Step-by-Step Mechanics & What Every Math Symbol Means</h3>
         <ol class="expanded-steps" style="margin-bottom:20px">
@@ -245,7 +256,7 @@ window.App = {
       </section>
 
       <!-- SECTION 5: FULL PRODUCTION WAR STORY -->
-      <section class="chapter-section" style="border-color:rgba(251,191,36,0.38);background:linear-gradient(145deg, rgba(22,31,51,0.96), rgba(38,28,22,0.45))">
+      <section class="chapter-section" id="part-5-story" style="border-color:rgba(251,191,36,0.38);background:linear-gradient(145deg, rgba(22,31,51,0.96), rgba(38,28,22,0.45))">
         <div class="section-eyebrow" style="color:var(--accent-amber)">Part 5 · Real-World Production Case Study</div>
         <h3>How Teams Learn This the Hard Way in Production</h3>
         <div class="prose-block">
@@ -465,6 +476,11 @@ window.App = {
         setTimeout(() => { btn.textContent = "📋 Copy Full Python Snippet"; }, 1800);
       }
     }
+  },
+
+  scrollToSection(secId) {
+    const el = document.getElementById(secId);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
   },
 
   escapeHtml(str) {
