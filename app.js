@@ -256,11 +256,11 @@ window.App = {
         <div class="section-eyebrow" style="color:var(--accent-blue)">Part 1 · Plain-English Intuition</div>
         <h3>What Problem Does ${c.title} Actually Solve?</h3>
         <div class="prose-block">
-          ${deep ? deep.intuitionStory.map(p => `<p>${p}</p>`).join("") : `<p>${c.mlBridge}</p>`}
+          ${deep ? deep.intuitionStory.map(p => `<p>${this.formatProse(p)}</p>`).join("") : `<p>${this.formatProse(c.mlBridge)}</p>`}
         </div>
         <div class="analogy-callout">
           <div class="analogy-callout-title">💡 Everyday Mental Model</div>
-          ${deep ? deep.analogyExpanded.map(p => `<p>${p}</p>`).join("") : `<p>${c.analogy}</p>`}
+          ${deep ? deep.analogyExpanded.map(p => `<p>${this.formatProse(p)}</p>`).join("") : `<p>${this.formatProse(c.analogy)}</p>`}
         </div>
       </section>
 
@@ -269,12 +269,12 @@ window.App = {
         <div class="section-eyebrow" style="color:var(--accent-indigo)">Part 2 · From Your ML 101 Foundations to Modern LLMs</div>
         <h3>How This Connects to Basic Machine Learning</h3>
         <div class="prose-block">
-          ${deep ? deep.ml101DeepDive.map(p => `<p>${p}</p>`).join("") : `<p>${c.mlBridge}</p>`}
+          ${deep ? deep.ml101DeepDive.map(p => `<p>${this.formatProse(p)}</p>`).join("") : `<p>${this.formatProse(c.mlBridge)}</p>`}
         </div>
         ${deep && deep.toyExample ? `
           <div class="toy-example-box">
             <div class="toy-example-title">🔢 Worked Toy Example With Small Numbers: ${deep.toyExample.title}</div>
-            ${deep.toyExample.prose.map(p => `<p>${p}</p>`).join("")}
+            ${deep.toyExample.prose.map(p => `<p>${this.formatProse(p)}</p>`).join("")}
             <div class="toy-math-trace">${deep.toyExample.trace}</div>
           </div>
         ` : ""}
@@ -297,7 +297,7 @@ window.App = {
             <div class="lab-experiments-box">
               <div class="lab-experiments-title">🧪 3 Hands-On Experiments to Try Below (Step-by-Step)</div>
               <ol class="lab-experiments-list">
-                ${deep.guidedExperiments.map(exp => `<li>${exp}</li>`).join("")}
+                ${deep.guidedExperiments.map(exp => `<li>${this.formatProse(exp)}</li>`).join("")}
               </ol>
             </div>
           ` : ""}
@@ -313,12 +313,12 @@ window.App = {
           ${(deep ? deep.detailedSteps : c.howItWorks).map((step, i) => `
             <li>
               <span class="expanded-step-num">${i + 1}</span>
-              <div class="expanded-step-body">${step}</div>
+              <div class="expanded-step-body">${this.formatProse(step)}</div>
             </li>`).join("")}
         </ol>
 
         <div class="prose-block">
-          <p>${deep ? deep.mathNarrative : c.mathSummary}</p>
+          <p>${this.formatProse(deep ? deep.mathNarrative : c.mathSummary)}</p>
         </div>
         <div class="formula-box">${c.formula}</div>
         ${deep && deep.symbols ? `
@@ -327,7 +327,7 @@ window.App = {
               <tr><th>Symbol / Term</th><th>Plain-English Meaning</th></tr>
             </thead>
             <tbody>
-              ${deep.symbols.map(([sym, desc]) => `<tr><td>${sym}</td><td>${desc}</td></tr>`).join("")}
+              ${deep.symbols.map(([sym, desc]) => `<tr><td>${sym}</td><td>${this.formatProse(desc)}</td></tr>`).join("")}
             </tbody>
           </table>
         ` : ""}
@@ -338,7 +338,7 @@ window.App = {
         <div class="section-eyebrow" style="color:var(--accent-amber)">Part 5 · Real-World Production Case Study</div>
         <h3>How Teams Learn This the Hard Way in Production</h3>
         <div class="prose-block">
-          ${deep ? deep.warStoryExpanded.map(p => `<p>${p}</p>`).join("") : `<p>${c.warStory}</p>`}
+          ${deep ? deep.warStoryExpanded.map(p => `<p>${this.formatProse(p)}</p>`).join("") : `<p>${this.formatProse(c.warStory)}</p>`}
         </div>
       </section>
 
@@ -350,13 +350,13 @@ window.App = {
           <div>
             <div style="font-size:13px;font-weight:800;color:var(--accent-emerald);margin-bottom:10px;letter-spacing:0.04em">✅ WHEN THIS IS THE RIGHT TOOL:</div>
             <ul class="expanded-list">
-              ${(deep ? deep.whenToUseExpanded : c.whenToUse).map(w => `<li style="border-left-color:var(--accent-emerald)">${w}</li>`).join("")}
+              ${(deep ? deep.whenToUseExpanded : c.whenToUse).map(w => `<li style="border-left-color:var(--accent-emerald)">${this.formatProse(w)}</li>`).join("")}
             </ul>
           </div>
           <div>
             <div style="font-size:13px;font-weight:800;color:var(--accent-rose);margin-bottom:10px;letter-spacing:0.04em">⚠️ SUBTLE TRAPS & WHEN TO SKIP IT:</div>
             <ul class="expanded-list">
-              ${(deep ? deep.trapsExpanded : c.whenNotOrTrap).map(t => `<li style="border-left-color:var(--accent-rose)">${t}</li>`).join("")}
+              ${(deep ? deep.trapsExpanded : c.whenNotOrTrap).map(t => `<li style="border-left-color:var(--accent-rose)">${this.formatProse(t)}</li>`).join("")}
             </ul>
           </div>
         </div>
@@ -515,7 +515,7 @@ window.App = {
                   <span class="ann-ref-pill">🔗 ${ann.ref}</span>
                 </div>
                 <div class="ann-code-echo">${this.escapeHtml(snippetSlice)}</div>
-                <div class="ann-body-text">${ann.explain}</div>
+                <div class="ann-body-text">${this.formatProse(ann.explain)}</div>
               </div>`;
           }).join("")}
         </div>
@@ -561,6 +561,14 @@ window.App = {
   scrollToSection(secId) {
     const el = document.getElementById(secId);
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  },
+
+  formatProse(str) {
+    if (!str) return "";
+    return str
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/(^|[\s(])\*([^\s*][^*]*?[^\s*])\*(?=[\s.,!?;:)]|$)/g, "$1<em>$2</em>");
   },
 
   escapeHtml(str) {
