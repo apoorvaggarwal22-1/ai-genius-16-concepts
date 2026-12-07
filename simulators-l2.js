@@ -71,39 +71,39 @@ window.Simulators[5] = {
       <div class="kpi-strip">
         <div class="kpi-box">
           <div class="kpi-label">Static Prefix Cache Hit Rate</div>
-          <div class="kpi-value" style="color:${hitRate === 100 ? "#34d399" : (hitRate === 0 ? "#fb7185" : "#fbbf24")}">${hitRate}%</div>
+          <div class="kpi-value" style="color:${hitRate === 100 ? "#059669" : (hitRate === 0 ? "#e11d48" : "#d97706")}">${hitRate}%</div>
           <div class="kpi-sub">${staticCached.toLocaleString()} / 4,000 static tokens reused</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">Monthly System-Prompt Bill</div>
-          <div class="kpi-value" style="color:${monthlyActualStatic > 10000 ? "#fb7185" : "#34d399"}">$${Math.round(monthlyActualStatic).toLocaleString()}/mo</div>
+          <div class="kpi-value" style="color:${monthlyActualStatic > 10000 ? "#e11d48" : "#059669"}">$${Math.round(monthlyActualStatic).toLocaleString()}/mo</div>
           <div class="kpi-sub">vs $${Math.round(monthlyNoCache).toLocaleString()}/mo uncached</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">Net Monthly Savings</div>
-          <div class="kpi-value" style="color:#38bdf8">$${Math.round(monthlySaved).toLocaleString()}/mo</div>
+          <div class="kpi-value" style="color:#0284c7">$${Math.round(monthlySaved).toLocaleString()}/mo</div>
           <div class="kpi-sub">${Math.round((monthlySaved / monthlyNoCache) * 100)}% cost reduction</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">Time-To-First-Token (TTFT)</div>
-          <div class="kpi-value" style="color:#c084fc">${ttftMs} ms</div>
+          <div class="kpi-value" style="color:#7c3aed">${ttftMs} ms</div>
           <div class="kpi-sub">${hitRate === 100 ? "KV state loaded instantly!" : "Recomputing prefix every call"}</div>
         </div>
       </div>
 
       <div class="viz-canvas">
-        <div style="font-size:12px;font-weight:700;color:#cbd5e1;margin-bottom:10px">
+        <div style="font-size:12px;font-weight:700;color:#334155;margin-bottom:10px">
           Left-to-Right Causal Block Hash Chain (One dynamic byte poisons every block to its right!):
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:10px">
           ${annotated.map((b, idx) => `
             <div style="padding:12px;border-radius:9px;background:${b.hit ? "rgba(16,185,129,0.13)" : "rgba(244,63,94,0.14)"};border:1.5px solid ${b.hit ? "#10b981" : "#f43f5e"}">
               <div style="display:flex;justify-content:space-between;font-size:10.5px;font-family:monospace;margin-bottom:5px">
-                <span style="color:#94a3b8">Block #${idx + 1}</span>
-                <span style="color:${b.hit ? "#34d399" : "#fb7185"};font-weight:bold">${b.hit ? "⚡ CACHE HIT" : "✗ CACHE MISS"}</span>
+                <span style="color:#475569">Block #${idx + 1}</span>
+                <span style="color:${b.hit ? "#059669" : "#e11d48"};font-weight:bold">${b.hit ? "⚡ CACHE HIT" : "✗ CACHE MISS"}</span>
               </div>
-              <div style="font-size:12.5px;font-weight:700;color:#f8fafc;margin-bottom:4px">${b.name}</div>
-              <div style="font-size:11.5px;color:#cbd5e1">${b.tokens.toLocaleString()} tokens ${b.dynamic ? "(Changes per call!)" : "(Static text)"}</div>
+              <div style="font-size:12.5px;font-weight:700;color:#0f172a;margin-bottom:4px">${b.name}</div>
+              <div style="font-size:11.5px;color:#334155">${b.tokens.toLocaleString()} tokens ${b.dynamic ? "(Changes per call!)" : "(Static text)"}</div>
               <div style="font-size:10.5px;font-family:monospace;color:#64748b;margin-top:6px">RadixHash: ${b.hash}</div>
             </div>
           `).join("")}
@@ -161,74 +161,74 @@ window.Simulators[6] = {
       <div class="kpi-strip">
         <div class="kpi-box">
           <div class="kpi-label">Query</div>
-          <div class="kpi-value" style="font-size:12.5px;color:#38bdf8">"Can landlord enter without notice in CA?"</div>
+          <div class="kpi-value" style="font-size:12.5px;color:#0284c7">"Can landlord enter without notice in CA?"</div>
           <div class="kpi-sub">Needs exact statutory exception rule</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">#1 Chunk Fed to LLM</div>
-          <div class="kpi-value" style="font-size:13.5px;color:${winner.hasStatute ? "#34d399" : "#fb7185"}">${winner.title}</div>
+          <div class="kpi-value" style="font-size:13.5px;color:${winner.hasStatute ? "#059669" : "#e11d48"}">${winner.title}</div>
           <div class="kpi-sub">${winner.hasStatute ? "Exact statute promoted #8 → #1!" : (s.stage1K < 8 ? "Missed! k < 8 dropped chunk #8!" : "Vague blog buried real statute at #8")}</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">Total Retrieval Latency</div>
-          <div class="kpi-value" style="color:#fbbf24">${stage2Latency} ms</div>
+          <div class="kpi-value" style="color:#d97706">${stage2Latency} ms</div>
           <div class="kpi-sub">vs ~42,000 ms if Cross-Encoding all 30K docs!</div>
         </div>
       </div>
 
       <div class="viz-canvas" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
         <div>
-          <div style="font-size:12px;font-weight:700;color:#94a3b8;margin-bottom:8px">
+          <div style="font-size:12px;font-weight:700;color:#475569;margin-bottom:8px">
             ${s.rerankOn ? "Cross-Encoder Joint Token Attention ([CLS] Query [SEP] Doc)" : "Bi-Encoder Bottleneck (Query & Doc Never See Each Other!)"}
           </div>
           ${s.rerankOn ? `
-            <svg viewBox="0 0 360 185" width="100%" style="background:#0b1120;border-radius:8px;border:1px solid #1e293b">
-              <text x="16" y="24" fill="#38bdf8" font-size="10.5" font-weight="bold">Query Tokens:</text>
-              <rect x="16" y="32" width="54" height="22" rx="4" fill="#1e293b"/><text x="43" y="47" text-anchor="middle" fill="#e2e8f0" font-size="10">landlord</text>
-              <rect x="78" y="32" width="48" height="22" rx="4" fill="#1e293b"/><text x="102" y="47" text-anchor="middle" fill="#e2e8f0" font-size="10">enter</text>
-              <rect x="134" y="32" width="104" height="22" rx="4" fill="rgba(56,189,248,0.28)" stroke="#38bdf8"/><text x="186" y="47" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">without notice</text>
-              <rect x="246" y="32" width="88" height="22" rx="4" fill="#1e293b"/><text x="290" y="47" text-anchor="middle" fill="#e2e8f0" font-size="10">in California?</text>
+            <svg viewBox="0 0 360 185" width="100%" style="background:#ffffff;border-radius:8px;border:1px solid #cbd5e1">
+              <text x="16" y="24" fill="#0284c7" font-size="10.5" font-weight="bold">Query Tokens:</text>
+              <rect x="16" y="32" width="54" height="22" rx="4" fill="#0f172a"/><text x="43" y="47" text-anchor="middle" fill="#0f172a" font-size="10">landlord</text>
+              <rect x="78" y="32" width="48" height="22" rx="4" fill="#0f172a"/><text x="102" y="47" text-anchor="middle" fill="#0f172a" font-size="10">enter</text>
+              <rect x="134" y="32" width="104" height="22" rx="4" fill="rgba(56,189,248,0.28)" stroke="#0284c7"/><text x="186" y="47" text-anchor="middle" fill="#f1f5f9" font-size="10" font-weight="bold">without notice</text>
+              <rect x="246" y="32" width="88" height="22" rx="4" fill="#0f172a"/><text x="290" y="47" text-anchor="middle" fill="#0f172a" font-size="10">in California?</text>
 
               <!-- Cross-attention beams -->
-              <line x1="43" y1="54" x2="55" y2="128" stroke="#34d399" stroke-width="1.6" stroke-opacity="0.5"/>
-              <line x1="102" y1="54" x2="55" y2="128" stroke="#34d399" stroke-width="2.2" stroke-opacity="0.7"/>
-              <line x1="186" y1="54" x2="172" y2="128" stroke="#34d399" stroke-width="4"/>
-              <line x1="186" y1="54" x2="294" y2="128" stroke="#fbbf24" stroke-width="3.2"/>
+              <line x1="43" y1="54" x2="55" y2="128" stroke="#059669" stroke-width="1.6" stroke-opacity="0.5"/>
+              <line x1="102" y1="54" x2="55" y2="128" stroke="#059669" stroke-width="2.2" stroke-opacity="0.7"/>
+              <line x1="186" y1="54" x2="172" y2="128" stroke="#059669" stroke-width="4"/>
+              <line x1="186" y1="54" x2="294" y2="128" stroke="#d97706" stroke-width="3.2"/>
 
-              <text x="16" y="120" fill="#34d399" font-size="10.5" font-weight="bold">Chunk #8 (Civil Code §1954):</text>
-              <rect x="16" y="128" width="78" height="24" rx="4" fill="#1e293b"/><text x="55" y="144" text-anchor="middle" fill="#e2e8f0" font-size="9.5">may enter</text>
-              <rect x="102" y="128" width="140" height="24" rx="4" fill="rgba(52,211,153,0.25)" stroke="#10b981"/><text x="172" y="144" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="bold">24-hr written notice</text>
-              <rect x="250" y="128" width="92" height="24" rx="4" fill="rgba(251,191,36,0.22)" stroke="#fbbf24"/><text x="296" y="144" text-anchor="middle" fill="#fde68a" font-size="9.5">except emerg.</text>
-              <text x="180" y="174" text-anchor="middle" fill="#6ee7b7" font-size="10">Full token-to-token cross-attention → Score jumps 0.81 → 0.97!</text>
+              <text x="16" y="120" fill="#059669" font-size="10.5" font-weight="bold">Chunk #8 (Civil Code §1954):</text>
+              <rect x="16" y="128" width="78" height="24" rx="4" fill="#0f172a"/><text x="55" y="144" text-anchor="middle" fill="#0f172a" font-size="9.5">may enter</text>
+              <rect x="102" y="128" width="140" height="24" rx="4" fill="rgba(52,211,153,0.25)" stroke="#10b981"/><text x="172" y="144" text-anchor="middle" fill="#f1f5f9" font-size="9.5" font-weight="bold">24-hr written notice</text>
+              <rect x="250" y="128" width="92" height="24" rx="4" fill="rgba(251,191,36,0.22)" stroke="#d97706"/><text x="296" y="144" text-anchor="middle" fill="#b45309" font-size="9.5">except emerg.</text>
+              <text x="180" y="174" text-anchor="middle" fill="#047857" font-size="10">Full token-to-token cross-attention → Score jumps 0.81 → 0.97!</text>
             </svg>
           ` : `
-            <svg viewBox="0 0 360 185" width="100%" style="background:#0b1120;border-radius:8px;border:1px solid #1e293b">
-              <rect x="18" y="24" width="135" height="44" rx="6" fill="#1e293b" stroke="#38bdf8"/>
-              <text x="85" y="43" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="bold">Query Encoder</text>
-              <text x="85" y="58" text-anchor="middle" fill="#94a3b8" font-size="9">1 Vector [1536 floats]</text>
+            <svg viewBox="0 0 360 185" width="100%" style="background:#ffffff;border-radius:8px;border:1px solid #cbd5e1">
+              <rect x="18" y="24" width="135" height="44" rx="6" fill="#0f172a" stroke="#0284c7"/>
+              <text x="85" y="43" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="bold">Query Encoder</text>
+              <text x="85" y="58" text-anchor="middle" fill="#475569" font-size="9">1 Vector [1536 floats]</text>
 
-              <rect x="205" y="24" width="135" height="44" rx="6" fill="#1e293b" stroke="#fb7185"/>
-              <text x="272" y="43" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="bold">Doc Encoder (Offline)</text>
-              <text x="272" y="58" text-anchor="middle" fill="#94a3b8" font-size="9">1 Vector [1536 floats]</text>
+              <rect x="205" y="24" width="135" height="44" rx="6" fill="#0f172a" stroke="#e11d48"/>
+              <text x="272" y="43" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="bold">Doc Encoder (Offline)</text>
+              <text x="272" y="58" text-anchor="middle" fill="#475569" font-size="9">1 Vector [1536 floats]</text>
 
               <line x1="85" y1="68" x2="180" y2="122" stroke="#64748b" stroke-width="2" stroke-dasharray="4,3"/>
               <line x1="272" y1="68" x2="180" y2="122" stroke="#64748b" stroke-width="2" stroke-dasharray="4,3"/>
               <circle cx="180" cy="126" r="22" fill="rgba(244,63,94,0.2)" stroke="#f43f5e"/>
-              <text x="180" y="130" text-anchor="middle" fill="#fda4af" font-size="10" font-weight="bold">cos(θ)</text>
-              <text x="180" y="168" text-anchor="middle" fill="#fda4af" font-size="10">Zero cross-token interaction! Keyword-stuffed blog wins #1.</text>
+              <text x="180" y="130" text-anchor="middle" fill="#be123c" font-size="10" font-weight="bold">cos(θ)</text>
+              <text x="180" y="168" text-anchor="middle" fill="#be123c" font-size="10">Zero cross-token interaction! Keyword-stuffed blog wins #1.</text>
             </svg>
           `}
         </div>
 
         <div>
-          <div style="font-size:12px;font-weight:700;color:#cbd5e1;margin-bottom:8px">Final Ranked Chunks Passed to LLM:</div>
+          <div style="font-size:12px;font-weight:700;color:#334155;margin-bottom:8px">Final Ranked Chunks Passed to LLM:</div>
           ${ordered.map((c, i) => `
-            <div style="padding:8px 10px;margin-bottom:7px;border-radius:7px;background:#0f172a;border:1px solid ${i === 0 ? (c.hasStatute ? "#10b981" : "#f43f5e") : "#1e293b"}">
+            <div style="padding:8px 10px;margin-bottom:7px;border-radius:7px;background:#ffffff;border:1px solid ${i === 0 ? (c.hasStatute ? "#10b981" : "#f43f5e") : "#1e293b"}">
               <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700">
-                <span style="color:${c.hasStatute ? "#34d399" : "#e2e8f0"}">#${i + 1} (was Bi-Rank #${c.biRank}): ${c.title}</span>
-                <span style="font-family:monospace;color:#38bdf8">${(s.rerankOn ? c.ceScore : c.biScore).toFixed(2)}</span>
+                <span style="color:${c.hasStatute ? "#059669" : "#e2e8f0"}">#${i + 1} (was Bi-Rank #${c.biRank}): ${c.title}</span>
+                <span style="font-family:monospace;color:#0284c7">${(s.rerankOn ? c.ceScore : c.biScore).toFixed(2)}</span>
               </div>
-              <div style="font-size:11px;color:#94a3b8;margin-top:2px">${c.text}</div>
+              <div style="font-size:11px;color:#475569;margin-top:2px">${c.text}</div>
             </div>
           `).join("")}
         </div>
@@ -297,51 +297,51 @@ window.Simulators[7] = {
       <div class="kpi-strip">
         <div class="kpi-box">
           <div class="kpi-label">Per-Layer Trainable Params</div>
-          <div class="kpi-value" style="color:#34d399">${loraParamsK.toFixed(0)}K</div>
+          <div class="kpi-value" style="color:#059669">${loraParamsK.toFixed(0)}K</div>
           <div class="kpi-sub">vs ${fullParamsM.toFixed(2)}M (${reductionPct}% fewer!)</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">70B Training VRAM Needed</div>
-          <div class="kpi-value" style="color:${trainVramGB <= 80 ? "#38bdf8" : "#fbbf24"}">${trainVramGB} GB</div>
+          <div class="kpi-value" style="color:${trainVramGB <= 80 ? "#0284c7" : "#d97706"}">${trainVramGB} GB</div>
           <div class="kpi-sub">${trainVramGB <= 80 ? "Fits 1× A100 80GB (<$100)!" : "vs 640 GB ($10,000+) full FT"}</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">Saved Adapter Disk Size</div>
-          <div class="kpi-value" style="color:#c084fc">${adapterSizeMB} MB</div>
+          <div class="kpi-value" style="color:#7c3aed">${adapterSizeMB} MB</div>
           <div class="kpi-sub">vs 140,000 MB full checkpoint</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">Domain Accuracy (${s.tenant.toUpperCase()})</div>
-          <div class="kpi-value" style="color:#34d399">${t.accBase} → ${t.accLora}</div>
+          <div class="kpi-value" style="color:#059669">${t.accBase} → ${t.accLora}</div>
           <div class="kpi-sub">+Saves 4,000 doc prompt tokens!</div>
         </div>
       </div>
 
       <div class="viz-canvas" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:center">
-        <svg viewBox="0 0 380 210" width="100%" style="background:#0b1120;border-radius:8px;border:1px solid #1e293b">
+        <svg viewBox="0 0 380 210" width="100%" style="background:#ffffff;border-radius:8px;border:1px solid #cbd5e1">
           <!-- Frozen W0 -->
-          <rect x="26" y="34" width="136" height="136" rx="8" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="2"/>
-          <text x="94" y="92" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="bold">Frozen W₀</text>
-          <text x="94" y="110" text-anchor="middle" fill="#94a3b8" font-size="10">4096 × 4096</text>
+          <rect x="26" y="34" width="136" height="136" rx="8" fill="rgba(56,189,248,0.12)" stroke="#0284c7" stroke-width="2"/>
+          <text x="94" y="92" text-anchor="middle" fill="#0284c7" font-size="12" font-weight="bold">Frozen W₀</text>
+          <text x="94" y="110" text-anchor="middle" fill="#475569" font-size="10">4096 × 4096</text>
           <text x="94" y="126" text-anchor="middle" fill="#64748b" font-size="9.5">${s.qlora ? "(4-bit NF4 Locked)" : "(FP16 Locked)"}</text>
 
-          <text x="182" y="108" text-anchor="middle" fill="#e2e8f0" font-size="20" font-weight="bold">+</text>
+          <text x="182" y="108" text-anchor="middle" fill="#0f172a" font-size="20" font-weight="bold">+</text>
 
           <!-- LoRA A and B skinny matrices -->
           <rect x="206" y="${102 - barThickness / 2}" width="136" height="${barThickness}" rx="4" fill="rgba(52,211,153,0.35)" stroke="#10b981" stroke-width="1.8"/>
-          <text x="274" y="${96 - barThickness / 2}" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="bold">Trainable A (${s.rank} × 4096)</text>
+          <text x="274" y="${96 - barThickness / 2}" text-anchor="middle" fill="#047857" font-size="10" font-weight="bold">Trainable A (${s.rank} × 4096)</text>
 
-          <rect x="${274 - barThickness / 2}" y="34" width="${barThickness}" height="136" rx="4" fill="rgba(251,191,36,0.32)" stroke="#fbbf24" stroke-width="1.8"/>
-          <text x="274" y="24" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="bold">Trainable B (4096 × ${s.rank})</text>
+          <rect x="${274 - barThickness / 2}" y="34" width="${barThickness}" height="136" rx="4" fill="rgba(251,191,36,0.32)" stroke="#d97706" stroke-width="1.8"/>
+          <text x="274" y="24" text-anchor="middle" fill="#b45309" font-size="10" font-weight="bold">Trainable B (4096 × ${s.rank})</text>
 
-          <text x="190" y="194" text-anchor="middle" fill="#cbd5e1" font-size="10.5" font-family="monospace">h = W₀x + (α/${s.rank}) · B(Ax)  [${reductionPct}% param savings]</text>
+          <text x="190" y="194" text-anchor="middle" fill="#334155" font-size="10.5" font-family="monospace">h = W₀x + (α/${s.rank}) · B(Ax)  [${reductionPct}% param savings]</text>
         </svg>
 
-        <div style="background:#0f172a;padding:14px;border-radius:8px;border:1px solid #1e293b">
-          <div style="font-size:12px;font-weight:700;color:#c084fc;margin-bottom:6px">vLLM Multi-LoRA Active Slot: ${t.name}</div>
-          <div style="font-size:11.5px;color:#94a3b8;margin-bottom:8px">Base Llama-70B stays untouched in GPU HBM while tiny LoRA matrices A & B steer domain syntax per request:</div>
+        <div style="background:#ffffff;padding:14px;border-radius:8px;border:1px solid #cbd5e1">
+          <div style="font-size:12px;font-weight:700;color:#7c3aed;margin-bottom:6px">vLLM Multi-LoRA Active Slot: ${t.name}</div>
+          <div style="font-size:11.5px;color:#475569;margin-bottom:8px">Base Llama-70B stays untouched in GPU HBM while tiny LoRA matrices A & B steer domain syntax per request:</div>
           <div class="code-snippet" style="margin-top:4px;font-size:11px">${t.sample}</div>
-          <div style="margin-top:10px;font-size:11.5px;color:#6ee7b7">✓ General coding & math capabilities: <strong>100% preserved (zero catastrophic forgetting)</strong></div>
+          <div style="margin-top:10px;font-size:11.5px;color:#047857">✓ General coding & math capabilities: <strong>100% preserved (zero catastrophic forgetting)</strong></div>
         </div>
       </div>
 
@@ -440,25 +440,25 @@ window.Simulators[8] = {
       <div class="kpi-strip">
         <div class="kpi-box">
           <div class="kpi-label">Forbidden Token Probability</div>
-          <div class="kpi-value" style="color:${leakProb > 0.001 ? "#fb7185" : "#34d399"}">${leakProb < 1e-10 ? "0.000000%" : (leakProb * 100).toFixed(2) + "%"}</div>
+          <div class="kpi-value" style="color:${leakProb > 0.001 ? "#e11d48" : "#059669"}">${leakProb < 1e-10 ? "0.000000%" : (leakProb * 100).toFixed(2) + "%"}</div>
           <div class="kpi-sub">${leakProb < 1e-10 ? "exp(-100) ≈ 3.7×10⁻⁴⁴ (Impossible!)" : "Violations at scale!"}</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">Selected Output Preview</div>
-          <div class="kpi-value" style="font-size:12.5px;color:#e2e8f0">${m.preview}</div>
+          <div class="kpi-value" style="font-size:12.5px;color:#1e293b">${m.preview}</div>
         </div>
       </div>
 
       <div class="viz-canvas">
-        <div style="font-size:12px;color:#94a3b8;font-family:monospace;margin-bottom:12px">${m.context}</div>
+        <div style="font-size:12px;color:#475569;font-family:monospace;margin-bottom:12px">${m.context}</div>
         ${m.tokens.map((t, i) => {
           const finalZ = t.base + t.bias;
           const pct = probs[i] * 100;
           return `
             <div style="display:grid;grid-template-columns:135px 175px 1fr 82px;gap:10px;align-items:center;margin-bottom:8px;font-size:12px">
-              <span style="font-family:monospace;color:${t.bannedBrand ? "#fda4af" : "#6ee7b7"}">"${t.tok}" <small style="color:#64748b">#${t.id}</small></span>
-              <span style="font-family:monospace;font-size:11px;color:#cbd5e1">z=${t.base.toFixed(1)} ${t.bias !== 0 ? `<strong style="color:${t.bias < 0 ? "#fb7185" : "#38bdf8"}">${t.bias > 0 ? "+" + t.bias : t.bias}</strong> → ${finalZ.toFixed(1)}` : ""}</span>
-              <div style="height:15px;background:#111827;border-radius:4px;overflow:hidden;border:1px solid #1e293b">
+              <span style="font-family:monospace;color:${t.bannedBrand ? "#be123c" : "#047857"}">"${t.tok}" <small style="color:#64748b">#${t.id}</small></span>
+              <span style="font-family:monospace;font-size:11px;color:#334155">z=${t.base.toFixed(1)} ${t.bias !== 0 ? `<strong style="color:${t.bias < 0 ? "#e11d48" : "#0284c7"}">${t.bias > 0 ? "+" + t.bias : t.bias}</strong> → ${finalZ.toFixed(1)}` : ""}</span>
+              <div style="height:15px;background:#e2e8f0;border-radius:4px;overflow:hidden;border:1px solid #cbd5e1">
                 <div style="width:${Math.max(0.3, pct)}%;height:100%;background:${t.bannedBrand ? "#f43f5e" : "#10b981"}"></div>
               </div>
               <span style="font-family:monospace;text-align:right">${pct < 0.001 && pct > 0 ? "<0.001%" : pct.toFixed(2) + "%"}</span>

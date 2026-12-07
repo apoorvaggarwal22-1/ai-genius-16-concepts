@@ -61,10 +61,10 @@ window.Simulators[1] = {
       const y = 36 + r * 17;
       kRects += `
         <g>
-          <rect x="18" y="${y}" width="84" height="14" rx="3" fill="rgba(255,255,255,0.06)" stroke="#334155"/>
-          <text x="24" y="${y + 10.5}" fill="#e2e8f0" font-size="9.5" font-family="monospace">${r + 1}:${this.tokens[r]}</text>
+          <rect x="18" y="${y}" width="84" height="14" rx="3" fill="#f1f5f9" stroke="#94a3b8"/>
+          <text x="24" y="${y + 10.5}" fill="#0f172a" font-size="9.5" font-family="monospace">${r + 1}:${this.tokens[r]}</text>
           <rect x="115" y="${y}" width="150" height="14" rx="3" fill="${fill}" fill-opacity="0.82"/>
-          <text x="190" y="${y + 10.5}" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold" font-family="monospace">K_${r + 1}, V_${r + 1} [${label}]</text>
+          <text x="190" y="${y + 10.5}" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="bold" font-family="monospace">K_${r + 1}, V_${r + 1} [${label}]</text>
         </g>`;
     }
 
@@ -79,9 +79,9 @@ window.Simulators[1] = {
         const activeRow = !s.cacheOn ? causal : (s.step === 4 ? causal : (r === n - 1 && causal));
         const cachedRow = s.cacheOn && s.step > 4 && r < n - 1 && causal;
         let fill = "#0f172a";
-        if (activeRow) fill = s.cacheOn ? "#34d399" : "#fb7185";
+        if (activeRow) fill = s.cacheOn ? "#059669" : "#e11d48";
         else if (cachedRow) fill = "rgba(56,189,248,0.22)";
-        attnCells += `<rect x="${gx + c * gs}" y="${gy + r * gs}" width="${gs - 2}" height="${gs - 2}" rx="2" fill="${fill}" stroke="#1e293b" stroke-width="0.6"/>`;
+        attnCells += `<rect x="${gx + c * gs}" y="${gy + r * gs}" width="${gs - 2}" height="${gs - 2}" rx="2" fill="${fill}" stroke="#cbd5e1" stroke-width="0.6"/>`;
       }
     }
 
@@ -124,31 +124,31 @@ window.Simulators[1] = {
       <div class="kpi-strip">
         <div class="kpi-box">
           <div class="kpi-label">Current Phase</div>
-          <div class="kpi-value" style="color:${s.step === 4 ? "#fbbf24" : "#34d399"}">${s.step === 4 ? "PREFILL (Slow)" : "DECODE (Fast)"}</div>
+          <div class="kpi-value" style="color:${s.step === 4 ? "#d97706" : "#059669"}">${s.step === 4 ? "PREFILL (Slow)" : "DECODE (Fast)"}</div>
           <div class="kpi-sub">${s.step === 4 ? "Processing all 4 prompt tokens" : `Token "${this.tokens[s.step - 1]}"`}</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">Attention Ops (This Step)</div>
-          <div class="kpi-value" style="color:${s.cacheOn ? "#38bdf8" : "#fb7185"}">${currentStepOps} ops</div>
+          <div class="kpi-value" style="color:${s.cacheOn ? "#0284c7" : "#e11d48"}">${currentStepOps} ops</div>
           <div class="kpi-sub">${s.cacheOn ? `O(t) linear lookup (${savedPct}% total saved)` : `O(t²) full recompute!`}</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">KV Cache / User (${s.ctxK}K)</div>
-          <div class="kpi-value" style="color:#fbbf24">${kvPerUser} GB</div>
+          <div class="kpi-value" style="color:#d97706">${kvPerUser} GB</div>
           <div class="kpi-sub">${s.fp8 ? "FP8 Quantized KV" : "Standard FP16 KV"}</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">Max Concurrent Users</div>
-          <div class="kpi-value" style="color:${maxUsers < 50 ? "#fb7185" : "#34d399"}">${maxUsers} users</div>
+          <div class="kpi-value" style="color:${maxUsers < 50 ? "#e11d48" : "#059669"}">${maxUsers} users</div>
           <div class="kpi-sub">Out of ${availVram} GB free VRAM</div>
         </div>
       </div>
 
       <div class="viz-canvas">
-        <div style="margin-bottom:10px;font-size:12.5px;color:#cbd5e1">
+        <div style="margin-bottom:10px;font-size:12.5px;color:#334155">
           <strong>Live Streamed Output:</strong>
           ${this.tokens.slice(0, s.step).map((tok, i) => `
-            <span class="token-pill" style="background:${i < 4 ? "rgba(251,191,36,0.14)" : "rgba(52,211,153,0.18)"};border-color:${i === s.step - 1 ? "#34d399" : "rgba(255,255,255,0.15)"}">
+            <span class="token-pill" style="background:${i < 4 ? "rgba(251,191,36,0.14)" : "rgba(52,211,153,0.18)"};border-color:${i === s.step - 1 ? "#059669" : "#cbd5e1"}">
               <span>${tok}</span>
               <span class="token-id">${i < 4 ? "prompt" : "gen #" + (i - 3)}</span>
             </span>
@@ -156,24 +156,24 @@ window.Simulators[1] = {
         </div>
 
         <svg viewBox="0 0 ${svgW} ${svgH}" width="100%" style="max-height:245px;display:block">
-          <text x="18" y="22" fill="#94a3b8" font-size="11" font-weight="bold">Token Sequence</text>
-          <text x="115" y="22" fill="#94a3b8" font-size="11" font-weight="bold">K & V Projections in GPU Memory</text>
-          <text x="320" y="22" fill="#94a3b8" font-size="11" font-weight="bold">Causal Q·K^T Work Done THIS Step (${s.cacheOn ? "1 green row!" : "Entire red triangle!"})</text>
+          <text x="18" y="22" fill="#475569" font-size="11" font-weight="bold">Token Sequence</text>
+          <text x="115" y="22" fill="#475569" font-size="11" font-weight="bold">K & V Projections in GPU Memory</text>
+          <text x="320" y="22" fill="#475569" font-size="11" font-weight="bold">Causal Q·K^T Work Done THIS Step (${s.cacheOn ? "1 green row!" : "Entire red triangle!"})</text>
           ${kRects}
           ${attnCells}
-          <text x="500" y="75" fill="#34d399" font-size="10.5">■ Green = Computed this step</text>
-          <text x="500" y="95" fill="#38bdf8" font-size="10.5">■ Blue = Reused from KV Cache</text>
-          <text x="500" y="115" fill="#fb7185" font-size="10.5">■ Red = Redundant O(t²) waste</text>
-          <text x="500" y="148" fill="#cbd5e1" font-size="10.5">Notice: With Cache ON, step ${s.step}</text>
-          <text x="500" y="164" fill="#cbd5e1" font-size="10.5">computes ONLY the bottom row!</text>
+          <text x="500" y="75" fill="#059669" font-size="10.5">■ Green = Computed this step</text>
+          <text x="500" y="95" fill="#0284c7" font-size="10.5">■ Blue = Reused from KV Cache</text>
+          <text x="500" y="115" fill="#e11d48" font-size="10.5">■ Red = Redundant O(t²) waste</text>
+          <text x="500" y="148" fill="#334155" font-size="10.5">Notice: With Cache ON, step ${s.step}</text>
+          <text x="500" y="164" fill="#334155" font-size="10.5">computes ONLY the bottom row!</text>
         </svg>
 
-        <div style="margin-top:14px;padding-top:12px;border-top:1px solid #1e293b">
+        <div style="margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0">
           <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px">
             <span><strong>Cluster GPU HBM Allocation (${totalVram} GB Total):</strong> Weights ${weightVram} GB + ${maxUsers} Users × ${kvPerUser} GB KV Cache</span>
-            <span style="color:#38bdf8;font-family:monospace">${maxUsers} concurrent slots</span>
+            <span style="color:#0284c7;font-family:monospace">${maxUsers} concurrent slots</span>
           </div>
-          <div style="height:22px;background:#111827;border-radius:6px;overflow:hidden;display:flex;border:1px solid #334155">
+          <div style="height:22px;background:#e2e8f0;border-radius:6px;overflow:hidden;display:flex;border:1px solid #cbd5e1">
             <div style="width:${usedWeightPct}%;background:#6366f1;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700">Weights (${weightVram}G)</div>
             <div style="width:${usedKvPct}%;background:linear-gradient(90deg,#0284c7,#10b981);display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;color:#052e16">KV Cache: ${maxUsers} Users (${(maxUsers * kvPerUser).toFixed(0)}G)</div>
           </div>
@@ -299,62 +299,62 @@ window.Simulators[2] = {
       <div class="kpi-strip">
         <div class="kpi-box">
           <div class="kpi-label">English Token Count</div>
-          <div class="kpi-value" style="color:#34d399">${enToks.length} tokens</div>
+          <div class="kpi-value" style="color:#059669">${enToks.length} tokens</div>
           <div class="kpi-sub">~1.0 token per word</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">${p.hiLang} Token Count</div>
-          <div class="kpi-value" style="color:${ratio > 2.2 ? "#fb7185" : "#fbbf24"}">${targetToks.length} tokens</div>
+          <div class="kpi-value" style="color:${ratio > 2.2 ? "#e11d48" : "#d97706"}">${targetToks.length} tokens</div>
           <div class="kpi-sub">${ratio}× Tokenizer Tax!</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">2K SysPrompt Translated</div>
-          <div class="kpi-value" style="color:${targetSysTokens > 6000 ? "#fb7185" : "#38bdf8"}">${targetSysTokens.toLocaleString()} tok</div>
+          <div class="kpi-value" style="color:${targetSysTokens > 6000 ? "#e11d48" : "#0284c7"}">${targetSysTokens.toLocaleString()} tok</div>
           <div class="kpi-sub">Leaves ${targetLeft.toLocaleString()} / 8,192 for chat</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">Monthly API Bill (EN vs Target)</div>
-          <div class="kpi-value" style="color:#fbbf24">$${enMonthly.toLocaleString()} vs $${hiMonthly.toLocaleString()}</div>
+          <div class="kpi-value" style="color:#d97706">$${enMonthly.toLocaleString()} vs $${hiMonthly.toLocaleString()}</div>
           <div class="kpi-sub">Extra $${(hiMonthly - enMonthly).toLocaleString()}/mo for same meaning!</div>
         </div>
       </div>
 
       <div class="viz-canvas">
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">
-          <div style="background:#0f172a;padding:13px;border-radius:8px;border:1px solid #1e293b">
-            <div style="font-size:12px;font-weight:700;color:#34d399;margin-bottom:6px">English (${enToks.length} Whole-Word BPE Merges)</div>
-            <div style="font-size:12.5px;color:#94a3b8;margin-bottom:8px">${p.enText}</div>
+          <div style="background:#ffffff;padding:13px;border-radius:8px;border:1px solid #cbd5e1">
+            <div style="font-size:12px;font-weight:700;color:#059669;margin-bottom:6px">English (${enToks.length} Whole-Word BPE Merges)</div>
+            <div style="font-size:12.5px;color:#475569;margin-bottom:8px">${p.enText}</div>
             <div>
               ${enToks.map((t, i) => `<span class="token-pill" style="background:${colors[i % colors.length]}26;border-color:${colors[i % colors.length]}66">${t.replace(" ", "␣")}</span>`).join("")}
             </div>
           </div>
-          <div style="background:#0f172a;padding:13px;border-radius:8px;border:1px solid #1e293b">
-            <div style="font-size:12px;font-weight:700;color:${ratio > 2.2 ? "#fb7185" : "#fbbf24"};margin-bottom:6px">${p.hiLang} (${targetToks.length} Subword/Byte Fragments — ${ratio}×)</div>
-            <div style="font-size:12.5px;color:#94a3b8;margin-bottom:8px">${p.hiText}</div>
+          <div style="background:#ffffff;padding:13px;border-radius:8px;border:1px solid #cbd5e1">
+            <div style="font-size:12px;font-weight:700;color:${ratio > 2.2 ? "#e11d48" : "#d97706"};margin-bottom:6px">${p.hiLang} (${targetToks.length} Subword/Byte Fragments — ${ratio}×)</div>
+            <div style="font-size:12.5px;color:#475569;margin-bottom:8px">${p.hiText}</div>
             <div>
               ${targetToks.map((t, i) => `<span class="token-pill" style="background:${colors[i % colors.length]}26;border-color:${colors[i % colors.length]}66">${t.replace(" ", "␣")}</span>`).join("")}
             </div>
           </div>
         </div>
 
-        <div style="margin-top:16px;padding-top:12px;border-top:1px solid #1e293b">
-          <div style="font-size:12px;font-weight:700;margin-bottom:8px;color:#cbd5e1">8,192-Token Context Window Squeeze (2,000-Token System Prompt + Few-Shots):</div>
+        <div style="margin-top:16px;padding-top:12px;border-top:1px solid #e2e8f0">
+          <div style="font-size:12px;font-weight:700;margin-bottom:8px;color:#334155">8,192-Token Context Window Squeeze (2,000-Token System Prompt + Few-Shots):</div>
           <div style="margin-bottom:8px">
             <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:3px">
-              <span>English User</span><span style="color:#34d399">${enLeft.toLocaleString()} tokens left for reasoning & history</span>
+              <span>English User</span><span style="color:#059669">${enLeft.toLocaleString()} tokens left for reasoning & history</span>
             </div>
-            <div style="height:18px;background:#111827;border-radius:5px;overflow:hidden;display:flex">
+            <div style="height:18px;background:#e2e8f0;border-radius:5px;overflow:hidden;display:flex">
               <div style="width:${(baseSysTokens / windowCap) * 100}%;background:#3b82f6;font-size:10px;display:flex;align-items:center;padding-left:6px;font-weight:700">SysPrompt (2,000)</div>
-              <div style="flex:1;background:rgba(52,211,153,0.22);font-size:10px;display:flex;align-items:center;padding-left:8px;color:#6ee7b7">Free Thinking & Chat Space (${enLeft.toLocaleString()})</div>
+              <div style="flex:1;background:rgba(52,211,153,0.22);font-size:10px;display:flex;align-items:center;padding-left:8px;color:#047857">Free Thinking & Chat Space (${enLeft.toLocaleString()})</div>
             </div>
           </div>
           <div>
             <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:3px">
-              <span>${p.hiLang} User</span><span style="color:${targetLeft < 1000 ? "#fb7185" : "#fbbf24"}">${targetLeft.toLocaleString()} tokens left (${targetLeft < 500 ? "CRITICAL OVERFLOW RISK!" : "Shrunk window"})</span>
+              <span>${p.hiLang} User</span><span style="color:${targetLeft < 1000 ? "#e11d48" : "#d97706"}">${targetLeft.toLocaleString()} tokens left (${targetLeft < 500 ? "CRITICAL OVERFLOW RISK!" : "Shrunk window"})</span>
             </div>
-            <div style="height:18px;background:#111827;border-radius:5px;overflow:hidden;display:flex">
+            <div style="height:18px;background:#e2e8f0;border-radius:5px;overflow:hidden;display:flex">
               <div style="width:${Math.min(100, (targetSysTokens / windowCap) * 100)}%;background:#f43f5e;font-size:10px;display:flex;align-items:center;padding-left:6px;font-weight:700">Translated SysPrompt (${targetSysTokens.toLocaleString()})</div>
-              <div style="flex:1;background:rgba(251,191,36,0.18);font-size:10px;display:flex;align-items:center;padding-left:6px;color:#fde68a">${targetLeft > 400 ? `Left (${targetLeft})` : ""}</div>
+              <div style="flex:1;background:rgba(251,191,36,0.18);font-size:10px;display:flex;align-items:center;padding-left:6px;color:#b45309">${targetLeft > 400 ? `Left (${targetLeft})` : ""}</div>
             </div>
           </div>
         </div>
@@ -495,49 +495,49 @@ window.Simulators[3] = {
       <div class="kpi-strip">
         <div class="kpi-box">
           <div class="kpi-label">Top-1 Token Probability</div>
-          <div class="kpi-value" style="color:#38bdf8">${(probs[0] * 100).toFixed(1)}%</div>
+          <div class="kpi-value" style="color:#0284c7">${(probs[0] * 100).toFixed(1)}%</div>
           <div class="kpi-sub">Token: "${sc.candidates[0].tok}"</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">Distinct Outputs / 20 Runs</div>
-          <div class="kpi-value" style="color:${uniqueOutputs > 1 ? "#fbbf24" : "#34d399"}">${uniqueOutputs} variant${uniqueOutputs > 1 ? "s" : ""}</div>
+          <div class="kpi-value" style="color:${uniqueOutputs > 1 ? "#d97706" : "#059669"}">${uniqueOutputs} variant${uniqueOutputs > 1 ? "s" : ""}</div>
           <div class="kpi-sub">${s.temp === 0 && uniqueOutputs > 1 ? "Non-determinism at T=0!" : "Across 20 identical prompts"}</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">Schema / Typo Failures</div>
-          <div class="kpi-value" style="color:${invalidCount > 0 ? "#fb7185" : "#34d399"}">${invalidCount} / 20</div>
+          <div class="kpi-value" style="color:${invalidCount > 0 ? "#e11d48" : "#059669"}">${invalidCount} / 20</div>
           <div class="kpi-sub">${invalidCount > 0 ? "Parser crashed on typo!" : "All schema keys valid"}</div>
         </div>
       </div>
 
       <div class="viz-canvas">
-        <div style="font-family:monospace;font-size:12px;color:#94a3b8;margin-bottom:12px">
-          Prompt Context: <span style="color:#f8fafc">${sc.prompt}</span><span style="color:#38bdf8;font-weight:bold">[NEXT TOKEN?]</span>
+        <div style="font-family:monospace;font-size:12px;color:#475569;margin-bottom:12px">
+          Prompt Context: <span style="color:#0f172a">${sc.prompt}</span><span style="color:#0284c7;font-weight:bold">[NEXT TOKEN?]</span>
         </div>
 
         <div style="margin-bottom:16px">
           ${sc.candidates.map((c, i) => {
             const pct = (probs[i] * 100).toFixed(2);
-            const barColor = !c.valid ? "#f43f5e" : (i === 0 ? "#38bdf8" : "#818cf8");
+            const barColor = !c.valid ? "#f43f5e" : (i === 0 ? "#0284c7" : "#818cf8");
             return `
               <div style="display:grid;grid-template-columns:150px 95px 1fr 70px;align-items:center;gap:10px;margin-bottom:7px;font-size:12px">
-                <span style="font-family:monospace;color:${!c.valid ? "#fda4af" : "#e2e8f0"}">"${c.tok}" ${!c.valid ? "⚠" : ""}</span>
+                <span style="font-family:monospace;color:${!c.valid ? "#be123c" : "#e2e8f0"}">"${c.tok}" ${!c.valid ? "⚠" : ""}</span>
                 <span style="font-family:monospace;color:#64748b;font-size:11px">z=${c.logit.toFixed(6)}</span>
-                <div style="height:15px;background:#111827;border-radius:4px;overflow:hidden;border:1px solid #1e293b">
+                <div style="height:15px;background:#e2e8f0;border-radius:4px;overflow:hidden;border:1px solid #cbd5e1">
                   <div style="width:${Math.max(0.5, probs[i] * 100)}%;height:100%;background:${barColor};transition:width 0.2s"></div>
                 </div>
-                <span style="font-family:monospace;text-align:right;color:#cbd5e1">${pct}%</span>
+                <span style="font-family:monospace;text-align:right;color:#334155">${pct}%</span>
               </div>`;
           }).join("")}
         </div>
 
-        <div style="padding-top:12px;border-top:1px solid #1e293b">
-          <div style="font-size:12px;font-weight:700;margin-bottom:8px;color:#cbd5e1">20 Simulated Production GPU Calls (Dynamic Batching Co-Tenants = 1..24):</div>
+        <div style="padding-top:12px;border-top:1px solid #e2e8f0">
+          <div style="font-size:12px;font-weight:700;margin-bottom:8px;color:#334155">20 Simulated Production GPU Calls (Dynamic Batching Co-Tenants = 1..24):</div>
           <div style="display:flex;flex-wrap:wrap;gap:6px">
             ${s.runs.map(r => {
               const isPrimary = r.chosen.tok === sc.candidates[0].tok;
               const bg = !r.chosen.valid ? "rgba(244,63,94,0.22)" : (isPrimary ? "rgba(52,211,153,0.14)" : "rgba(251,191,36,0.22)");
-              const br = !r.chosen.valid ? "#f43f5e" : (isPrimary ? "#10b981" : "#fbbf24");
+              const br = !r.chosen.valid ? "#f43f5e" : (isPrimary ? "#10b981" : "#d97706");
               return `<div class="token-pill" style="background:${bg};border-color:${br}">
                 <span>#${r.run}: ${r.chosen.tok}</span>
                 <span class="token-id">batch=${r.batchSize}</span>
@@ -610,7 +610,7 @@ window.Simulators[4] = {
 
     const docVectors = ex.docs.map(d => {
       const [dx, dy] = polar(d.angle, R * 0.88);
-      const col = d.safe ? "#34d399" : "#fb7185";
+      const col = d.safe ? "#059669" : "#e11d48";
       return `
         <g>
           <line x1="${ox}" y1="${oy}" x2="${dx}" y2="${dy}" stroke="${col}" stroke-width="2.2" stroke-dasharray="${d.safe ? "none" : "4,3"}"/>
@@ -641,40 +641,40 @@ window.Simulators[4] = {
       <div class="kpi-strip">
         <div class="kpi-box">
           <div class="kpi-label">Top-1 Retrieved Result</div>
-          <div class="kpi-value" style="font-size:14px;color:${ranked[0].safe ? "#34d399" : "#fb7185"}">${ranked[0].title}</div>
+          <div class="kpi-value" style="font-size:14px;color:${ranked[0].safe ? "#059669" : "#e11d48"}">${ranked[0].title}</div>
           <div class="kpi-sub">${ranked[0].safe ? "Logically Entailed & Safe" : "CONTRADICTS USER QUERY!"}</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">Safety Status (Top-2 Sent to LLM)</div>
-          <div class="kpi-value" style="color:${top2Safe ? "#34d399" : "#fb7185"}">${top2Safe ? "PASS (100% Safe)" : "DANGEROUS FAIL"}</div>
+          <div class="kpi-value" style="color:${top2Safe ? "#059669" : "#e11d48"}">${top2Safe ? "PASS (100% Safe)" : "DANGEROUS FAIL"}</div>
           <div class="kpi-sub">${top2Safe ? "Negation properly respected" : "Opposite-meaning docs ranked #1!"}</div>
         </div>
       </div>
 
       <div class="viz-canvas" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(295px,1fr));gap:16px;align-items:center">
         <div>
-          <div style="font-size:12px;font-weight:700;color:#94a3b8;margin-bottom:6px">Embedding Topic Geometry (Angle θ → Cosine Similarity)</div>
-          <svg viewBox="0 0 380 220" width="100%" style="background:#0b1120;border-radius:8px;border:1px solid #1e293b">
-            <line x1="${ox}" y1="${oy}" x2="355" y2="${oy}" stroke="#334155" stroke-width="1"/>
-            <line x1="${ox}" y1="${oy}" x2="${ox}" y2="18" stroke="#334155" stroke-width="1"/>
+          <div style="font-size:12px;font-weight:700;color:#475569;margin-bottom:6px">Embedding Topic Geometry (Angle θ → Cosine Similarity)</div>
+          <svg viewBox="0 0 380 220" width="100%" style="background:#ffffff;border-radius:8px;border:1px solid #cbd5e1">
+            <line x1="${ox}" y1="${oy}" x2="355" y2="${oy}" stroke="#94a3b8" stroke-width="1"/>
+            <line x1="${ox}" y1="${oy}" x2="${ox}" y2="18" stroke="#94a3b8" stroke-width="1"/>
             <text x="235" y="212" fill="#64748b" font-size="9.5">Topic Axis: "Peanuts / Data Sharing" →</text>
             <text x="12" y="28" fill="#64748b" font-size="9.5">General Safe Food ↑</text>
             ${docVectors}
-            <line x1="${ox}" y1="${oy}" x2="${qx}" y2="${qy}" stroke="#38bdf8" stroke-width="3"/>
-            <circle cx="${qx}" cy="${qy}" r="5.5" fill="#38bdf8"/>
-            <text x="${qx + 8}" y="${qy - 5}" fill="#38bdf8" font-size="10.5" font-weight="bold">★ Query Vector</text>
+            <line x1="${ox}" y1="${oy}" x2="${qx}" y2="${qy}" stroke="#0284c7" stroke-width="3"/>
+            <circle cx="${qx}" cy="${qy}" r="5.5" fill="#0284c7"/>
+            <text x="${qx + 8}" y="${qy - 5}" fill="#0284c7" font-size="10.5" font-weight="bold">★ Query Vector</text>
           </svg>
         </div>
 
         <div>
-          <div style="font-size:12px;font-weight:700;color:#cbd5e1;margin-bottom:8px">Live Ranked Context Sent to LLM (${s.mode.toUpperCase()}):</div>
+          <div style="font-size:12px;font-weight:700;color:#334155;margin-bottom:8px">Live Ranked Context Sent to LLM (${s.mode.toUpperCase()}):</div>
           ${ranked.map((d, idx) => `
-            <div style="padding:9px 11px;margin-bottom:7px;border-radius:7px;background:#0f172a;border:1px solid ${idx < 2 ? (d.safe ? "#10b981" : "#f43f5e") : "#1e293b"}">
+            <div style="padding:9px 11px;margin-bottom:7px;border-radius:7px;background:#ffffff;border:1px solid ${idx < 2 ? (d.safe ? "#10b981" : "#f43f5e") : "#1e293b"}">
               <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700">
-                <span style="color:${d.safe ? "#6ee7b7" : "#fda4af"}">#${idx + 1} ${d.title} ${d.safe ? "✓" : "✗ OPPOSITE"}</span>
-                <span style="font-family:monospace;color:#38bdf8">score=${d[scoreKey].toFixed(2)}</span>
+                <span style="color:${d.safe ? "#047857" : "#be123c"}">#${idx + 1} ${d.title} ${d.safe ? "✓" : "✗ OPPOSITE"}</span>
+                <span style="font-family:monospace;color:#0284c7">score=${d[scoreKey].toFixed(2)}</span>
               </div>
-              <div style="font-size:11.5px;color:#94a3b8;margin-top:2px">${d.snippet}</div>
+              <div style="font-size:11.5px;color:#475569;margin-top:2px">${d.snippet}</div>
             </div>
           `).join("")}
         </div>

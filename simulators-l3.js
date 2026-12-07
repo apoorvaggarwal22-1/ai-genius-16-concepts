@@ -75,23 +75,23 @@ window.Simulators[9] = {
       <div class="kpi-strip">
         <div class="kpi-box">
           <div class="kpi-label">Avg Tokens / 70B Forward Pass</div>
-          <div class="kpi-value" style="color:#34d399">${expectedTokens.toFixed(2)} tok</div>
+          <div class="kpi-value" style="color:#059669">${expectedTokens.toFixed(2)} tok</div>
           <div class="kpi-sub">vs 1.00 tok in standard decoding</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">Net Wall-Clock Speedup</div>
-          <div class="kpi-value" style="color:${speedup >= 2.0 ? "#38bdf8" : "#fbbf24"}">${speedup}× faster</div>
+          <div class="kpi-value" style="color:${speedup >= 2.0 ? "#0284c7" : "#d97706"}">${speedup}× faster</div>
           <div class="kpi-sub">100-token latency: 3.20s → ${latency100Tok}s</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">Output Quality vs Pure 70B</div>
-          <div class="kpi-value" style="color:#c084fc">100% IDENTICAL</div>
+          <div class="kpi-value" style="color:#7c3aed">100% IDENTICAL</div>
           <div class="kpi-sub">Mathematically lossless rejection sampling</div>
         </div>
       </div>
 
       <div class="viz-canvas">
-        <div style="font-size:12px;font-weight:700;color:#cbd5e1;margin-bottom:10px">
+        <div style="font-size:12px;font-weight:700;color:#334155;margin-bottom:10px">
           Single Verification Cycle #${s.passIdx}: Draft 8B proposes ${shownDraft.length} tokens → Target 70B verifies ALL ${shownDraft.length} in ONE parallel matrix pass!
         </div>
         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px">
@@ -102,17 +102,17 @@ window.Simulators[9] = {
             const badge = state === "acc" ? "✓ 70B Approved" : (state === "rej" ? "✗ 70B Rejected" : "⊘ Discarded");
             return `
               <div style="padding:9px 12px;border-radius:8px;background:${bg};border:1.5px solid ${br};min-width:96px;text-align:center">
-                <div style="font-family:monospace;font-size:13px;font-weight:700;color:#f8fafc">"${tok}"</div>
-                <div style="font-size:10px;margin-top:4px;color:#cbd5e1">${badge}</div>
+                <div style="font-family:monospace;font-size:13px;font-weight:700;color:#0f172a">"${tok}"</div>
+                <div style="font-size:10px;margin-top:4px;color:#334155">${badge}</div>
               </div>`;
           }).join("")}
           <div style="font-size:18px;color:#64748b">+</div>
-          <div style="padding:9px 12px;border-radius:8px;background:rgba(56,189,248,0.2);border:1.5px solid #38bdf8;min-width:110px;text-align:center">
-            <div style="font-family:monospace;font-size:13px;font-weight:700;color:#fff">"${accCount < shownDraft.length ? p.bonus : p.bonus}"</div>
-            <div style="font-size:10px;margin-top:4px;color:#bae6fd">★ 70B Correction/Bonus</div>
+          <div style="padding:9px 12px;border-radius:8px;background:rgba(56,189,248,0.2);border:1.5px solid #0284c7;min-width:110px;text-align:center">
+            <div style="font-family:monospace;font-size:13px;font-weight:700;color:#0f172a">"${accCount < shownDraft.length ? p.bonus : p.bonus}"</div>
+            <div style="font-size:10px;margin-top:4px;color:#0369a1">★ 70B Correction/Bonus</div>
           </div>
         </div>
-        <div style="font-size:12px;color:#94a3b8;background:#0f172a;padding:10px 12px;border-radius:7px;border:1px solid #1e293b">
+        <div style="font-size:12px;color:#475569;background:#ffffff;padding:10px 12px;border-radius:7px;border:1px solid #cbd5e1">
           <strong>What just happened:</strong> ${p.note}
         </div>
       </div>
@@ -184,7 +184,7 @@ window.Simulators[10] = {
     let ticks = "";
     for (let i = 0; i <= numTicks; i++) {
       const a = ((i / numTicks) * (150 * Math.PI / 180)) - Math.PI / 2;
-      ticks += `<line x1="${cx + (r - 6) * Math.cos(a)}" y1="${cy + (r - 6) * Math.sin(a)}" x2="${cx + (r + 4) * Math.cos(a)}" y2="${cy + (r + 4) * Math.sin(a)}" stroke="#fbbf24" stroke-width="1.2"/>`;
+      ticks += `<line x1="${cx + (r - 6) * Math.cos(a)}" y1="${cy + (r - 6) * Math.sin(a)}" x2="${cx + (r + 4) * Math.cos(a)}" y2="${cy + (r + 4) * Math.sin(a)}" stroke="#d97706" stroke-width="1.2"/>`;
     }
 
     root.innerHTML = `
@@ -211,42 +211,42 @@ window.Simulators[10] = {
       <div class="kpi-strip">
         <div class="kpi-box">
           <div class="kpi-label">RoPE Stretch Factor (s)</div>
-          <div class="kpi-value" style="color:#fbbf24">${s.method === "chunked" ? "3.0× (Chunked)" : scaleFactor + "×"}</div>
+          <div class="kpi-value" style="color:#d97706">${s.method === "chunked" ? "3.0× (Chunked)" : scaleFactor + "×"}</div>
           <div class="kpi-sub">Trained native range: 0–8K</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">Termination Clause Accuracy</div>
-          <div class="kpi-value" style="color:${currentAcc >= 85 ? "#34d399" : (currentAcc >= 60 ? "#fbbf24" : "#fb7185")}">${currentAcc}%</div>
+          <div class="kpi-value" style="color:${currentAcc >= 85 ? "#059669" : (currentAcc >= 60 ? "#d97706" : "#e11d48")}">${currentAcc}%</div>
           <div class="kpi-sub">At ${s.needlePct}% depth of ${s.ctxK}K doc</div>
         </div>
       </div>
 
       <div class="viz-canvas" style="display:grid;grid-template-columns:220px minmax(280px,1fr);gap:16px;align-items:center">
-        <svg viewBox="0 0 210 205" width="100%" style="background:#0b1120;border-radius:8px;border:1px solid #1e293b">
-          <text x="105" y="18" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="bold">RoPE Rotation Phase Clock</text>
-          <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#1e293b" stroke-width="8"/>
+        <svg viewBox="0 0 210 205" width="100%" style="background:#ffffff;border-radius:8px;border:1px solid #cbd5e1">
+          <text x="105" y="18" text-anchor="middle" fill="#475569" font-size="10" font-weight="bold">RoPE Rotation Phase Clock</text>
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#cbd5e1" stroke-width="8"/>
           <!-- Safe trained 0..150 deg arc -->
           <path d="M ${cx} ${cy - r} A ${r} ${r} 0 0 1 ${cx + r * Math.cos((150 - 90) * Math.PI / 180)} ${cy + r * Math.sin((150 - 90) * Math.PI / 180)}" fill="none" stroke="rgba(52,211,153,0.45)" stroke-width="8"/>
           ${s.method !== "none" ? ticks : ""}
-          <line x1="${cx}" y1="${cy}" x2="${hx}" y2="${hy}" stroke="${s.method === "none" && s.ctxK > 8 ? "#f43f5e" : "#38bdf8"}" stroke-width="3"/>
-          <circle cx="${cx}" cy="${cy}" r="4" fill="#fff"/>
-          <text x="105" y="192" text-anchor="middle" fill="#cbd5e1" font-size="9.5">
+          <line x1="${cx}" y1="${cy}" x2="${hx}" y2="${hy}" stroke="${s.method === "none" && s.ctxK > 8 ? "#f43f5e" : "#0284c7"}" stroke-width="3"/>
+          <circle cx="${cx}" cy="${cy}" r="4" fill="#f1f5f9"/>
+          <text x="105" y="192" text-anchor="middle" fill="#334155" font-size="9.5">
             ${s.method === "none" && s.ctxK > 8 ? "✗ Unseen OOD Angles!" : `Compressed ${numTicks} ticks into green arc`}
           </text>
         </svg>
 
-        <svg viewBox="0 0 365 205" width="100%" style="background:#0b1120;border-radius:8px;border:1px solid #1e293b">
-          <text x="190" y="18" text-anchor="middle" fill="#94a3b8" font-size="10.5" font-weight="bold">Needle-in-a-Haystack Accuracy ("Lost in the Middle" U-Curve)</text>
-          <line x1="42" y1="165" x2="345" y2="165" stroke="#334155"/>
-          <line x1="42" y1="30" x2="42" y2="165" stroke="#334155"/>
+        <svg viewBox="0 0 365 205" width="100%" style="background:#ffffff;border-radius:8px;border:1px solid #cbd5e1">
+          <text x="190" y="18" text-anchor="middle" fill="#475569" font-size="10.5" font-weight="bold">Needle-in-a-Haystack Accuracy ("Lost in the Middle" U-Curve)</text>
+          <line x1="42" y1="165" x2="345" y2="165" stroke="#94a3b8"/>
+          <line x1="42" y1="30" x2="42" y2="165" stroke="#94a3b8"/>
           <text x="14" y="36" fill="#64748b" font-size="9">100%</text>
           <text x="18" y="102" fill="#64748b" font-size="9">50%</text>
           <text x="42" y="182" fill="#64748b" font-size="9">0% (Start)</text>
-          <text x="165" y="182" fill="#fbbf24" font-size="9">50% (Middle Valley)</text>
+          <text x="165" y="182" fill="#d97706" font-size="9">50% (Middle Valley)</text>
           <text x="305" y="182" fill="#64748b" font-size="9">100% (End)</text>
-          <polyline fill="none" stroke="${s.method === "chunked" ? "#34d399" : "#38bdf8"}" stroke-width="2.8" points="${pts.join(" ")}"/>
-          <circle cx="${needleX}" cy="${needleY}" r="6" fill="#fbbf24" stroke="#fff" stroke-width="1.5"/>
-          <text x="${needleX}" y="${needleY - 10}" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="bold">${currentAcc}%</text>
+          <polyline fill="none" stroke="${s.method === "chunked" ? "#059669" : "#0284c7"}" stroke-width="2.8" points="${pts.join(" ")}"/>
+          <circle cx="${needleX}" cy="${needleY}" r="6" fill="#d97706" stroke="#fff" stroke-width="1.5"/>
+          <text x="${needleX}" y="${needleY - 10}" text-anchor="middle" fill="#b45309" font-size="10" font-weight="bold">${currentAcc}%</text>
         </svg>
       </div>
 
@@ -312,18 +312,18 @@ window.Simulators[11] = {
       <div class="kpi-strip">
         <div class="kpi-box">
           <div class="kpi-label">Attention Sink Status</div>
-          <div class="kpi-value" style="color:${evictedStart ? "#fb7185" : "#34d399"}">${evictedStart ? "EVICTED (BROKEN!)" : "ANCHORED (72% Mass)"}</div>
+          <div class="kpi-value" style="color:${evictedStart ? "#e11d48" : "#059669"}">${evictedStart ? "EVICTED (BROKEN!)" : "ANCHORED (72% Mass)"}</div>
           <div class="kpi-sub">Softmax Σ α_j = 1.00 mandatory</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">Model Perplexity (Lower = Better)</div>
-          <div class="kpi-value" style="color:${perplexity > 15 ? "#fb7185" : "#38bdf8"}">${perplexity}</div>
+          <div class="kpi-value" style="color:${perplexity > 15 ? "#e11d48" : "#0284c7"}">${perplexity}</div>
           <div class="kpi-sub">${perplexity > 15 ? "Catastrophic logit explosion!" : "Healthy ~5.3 streaming baseline"}</div>
         </div>
       </div>
 
       <div class="viz-canvas">
-        <div style="font-size:12px;font-weight:700;color:#cbd5e1;margin-bottom:10px">
+        <div style="font-size:12px;font-weight:700;color:#334155;margin-bottom:10px">
           Where Does the Newest Token Put Its 100% Softmax Attention Budget?
         </div>
         <div style="display:grid;grid-template-columns:repeat(10,minmax(52px,1fr));gap:6px;align-items:end;height:145px;padding-top:16px">
@@ -332,16 +332,16 @@ window.Simulators[11] = {
               return `<div style="text-align:center;color:#64748b;font-size:10.5px;padding-bottom:28px">✂ Middle<br/>Evicted</div>`;
             }
             const h = Math.max(8, sl.attn * 1.8);
-            const col = sl.sink ? "#fbbf24" : (sl.broken ? "#f43f5e" : "#38bdf8");
+            const col = sl.sink ? "#d97706" : (sl.broken ? "#f43f5e" : "#0284c7");
             return `
               <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
                 <span style="font-size:10px;font-family:monospace;color:${col}">${sl.attn}%</span>
                 <div style="width:100%;height:${h}px;background:${col};border-radius:4px 4px 0 0;opacity:0.85"></div>
-                <span style="font-size:10px;font-family:monospace;color:#cbd5e1">${sl.label}</span>
+                <span style="font-size:10px;font-family:monospace;color:#334155">${sl.label}</span>
               </div>`;
           }).join("")}
         </div>
-        <div style="margin-top:12px;padding:10px 12px;border-radius:7px;background:#0f172a;border:1px solid ${evictedStart ? "#f43f5e" : "#10b981"};font-size:12px;color:#e2e8f0">
+        <div style="margin-top:12px;padding:10px 12px;border-radius:7px;background:#ffffff;border:1px solid ${evictedStart ? "#f43f5e" : "#10b981"};font-size:12px;color:#1e293b">
           <strong>Live Agent Output at Minute ${s.minute}:</strong> ${sampleReply}
         </div>
       </div>
@@ -418,32 +418,32 @@ window.Simulators[12] = {
       <div class="kpi-strip">
         <div class="kpi-box">
           <div class="kpi-label">Active Compute / Token</div>
-          <div class="kpi-value" style="color:#34d399">12.9B / 46.7B</div>
+          <div class="kpi-value" style="color:#059669">12.9B / 46.7B</div>
           <div class="kpi-sub">Only 2 of 8 experts run FLOPs!</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">Weights Needed in VRAM</div>
-          <div class="kpi-value" style="color:#fbbf24">${clusterSpec.vramNeed} GB (ALL 8!)</div>
+          <div class="kpi-value" style="color:#d97706">${clusterSpec.vramNeed} GB (ALL 8!)</div>
           <div class="kpi-sub">Router needs all 46.7B hot in HBM</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">Deployment Status</div>
-          <div class="kpi-value" style="color:${fits ? "#34d399" : "#fb7185"}">${fits ? "RUNNING (~13B Speed!)" : "CUDA OOM CRASH!"}</div>
+          <div class="kpi-value" style="color:${fits ? "#059669" : "#e11d48"}">${fits ? "RUNNING (~13B Speed!)" : "CUDA OOM CRASH!"}</div>
           <div class="kpi-sub">${clusterSpec.vramNeed} GB needed vs ${clusterSpec.vramAvail} GB GPU</div>
         </div>
       </div>
 
       <div class="viz-canvas">
-        <svg viewBox="0 0 650 195" width="100%" style="background:#0b1120;border-radius:8px;border:1px solid #1e293b">
+        <svg viewBox="0 0 650 195" width="100%" style="background:#ffffff;border-radius:8px;border:1px solid #cbd5e1">
           <!-- Input Token + Router -->
-          <rect x="20" y="72" width="110" height="50" rx="8" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="2"/>
-          <text x="75" y="94" text-anchor="middle" fill="#fff" font-size="12" font-family="monospace" font-weight="bold">"${cur.tok}"</text>
-          <text x="75" y="111" text-anchor="middle" fill="#94a3b8" font-size="9.5">${cur.domain}</text>
+          <rect x="20" y="72" width="110" height="50" rx="8" fill="rgba(56,189,248,0.18)" stroke="#0284c7" stroke-width="2"/>
+          <text x="75" y="94" text-anchor="middle" fill="#f1f5f9" font-size="12" font-family="monospace" font-weight="bold">"${cur.tok}"</text>
+          <text x="75" y="111" text-anchor="middle" fill="#475569" font-size="9.5">${cur.domain}</text>
 
-          <line x1="130" y1="97" x2="188" y2="97" stroke="#38bdf8" stroke-width="2"/>
+          <line x1="130" y1="97" x2="188" y2="97" stroke="#0284c7" stroke-width="2"/>
           <circle cx="222" cy="97" r="32" fill="rgba(129,140,248,0.2)" stroke="#818cf8" stroke-width="2"/>
-          <text x="222" y="94" text-anchor="middle" fill="#e2e8f0" font-size="10.5" font-weight="bold">Router</text>
-          <text x="222" y="108" text-anchor="middle" fill="#a5b4fc" font-size="9">Top-2(xW_g)</text>
+          <text x="222" y="94" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="bold">Router</text>
+          <text x="222" y="108" text-anchor="middle" fill="#4338ca" font-size="9">Top-2(xW_g)</text>
 
           <!-- 8 Experts -->
           ${this.experts.map((exp, idx) => {
@@ -455,10 +455,10 @@ window.Simulators[12] = {
             const gateW = isAct ? (activePair[0] === idx ? cur.weights[0] : cur.weights[1]) : 0;
             return `
               <g>
-                <line x1="254" y1="97" x2="${ex}" y2="${ey + 16}" stroke="${isAct ? "#34d399" : "#1e293b"}" stroke-width="${isAct ? 2.8 : 1}" stroke-dasharray="${isAct ? "none" : "3,3"}"/>
+                <line x1="254" y1="97" x2="${ex}" y2="${ey + 16}" stroke="${isAct ? "#059669" : "#1e293b"}" stroke-width="${isAct ? 2.8 : 1}" stroke-dasharray="${isAct ? "none" : "3,3"}"/>
                 <rect x="${ex}" y="${ey}" width="144" height="32" rx="6" fill="${isAct ? "rgba(16,185,129,0.22)" : "#0f172a"}" stroke="${isAct ? "#10b981" : "#334155"}" stroke-width="${isAct ? 2 : 1}"/>
                 <text x="${ex + 8}" y="${ey + 15}" fill="${isAct ? "#fff" : "#64748b"}" font-size="9.8" font-weight="${isAct ? "bold" : "normal"}">${exp}</text>
-                <text x="${ex + 8}" y="${ey + 26}" fill="${isAct ? "#6ee7b7" : "#475569"}" font-size="8.8" font-family="monospace">${isAct ? `ACTIVE (w=${gateW})` : "Sleeping (0 FLOPs, in VRAM!)"}</text>
+                <text x="${ex + 8}" y="${ey + 26}" fill="${isAct ? "#047857" : "#475569"}" font-size="8.8" font-family="monospace">${isAct ? `ACTIVE (w=${gateW})` : "Sleeping (0 FLOPs, in VRAM!)"}</text>
               </g>`;
           }).join("")}
         </svg>

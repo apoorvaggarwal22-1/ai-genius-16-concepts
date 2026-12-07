@@ -74,55 +74,55 @@ window.Simulators[13] = {
       <div class="kpi-strip">
         <div class="kpi-box">
           <div class="kpi-label">Naive LLM Point Prediction</div>
-          <div class="kpi-value" style="color:${argmaxLabel === c.truth ? "#34d399" : "#fb7185"}">${argmaxLabel} (${Math.round(c.probs[argmaxLabel] * 100)}%)</div>
+          <div class="kpi-value" style="color:${argmaxLabel === c.truth ? "#059669" : "#e11d48"}">${argmaxLabel} (${Math.round(c.probs[argmaxLabel] * 100)}%)</div>
           <div class="kpi-sub">${argmaxLabel === c.truth ? "Matches true urgency" : `MISSED TRUE "${c.truth.toUpperCase()}"!`}</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">Calibrated Threshold (q̂)</div>
-          <div class="kpi-value" style="color:#fbbf24">q̂ = ${qHat.toFixed(2)}</div>
+          <div class="kpi-value" style="color:#d97706">q̂ = ${qHat.toFixed(2)}</div>
           <div class="kpi-sub">Include labels with p̂(y|x) ≥ ${minProbNeeded.toFixed(2)}</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">Conformal Prediction Set C(x)</div>
-          <div class="kpi-value" style="font-size:14.5px;color:#38bdf8">{ ${predSet.join(", ")} }</div>
+          <div class="kpi-value" style="font-size:14.5px;color:#0284c7">{ ${predSet.join(", ")} }</div>
           <div class="kpi-sub">${predSet.length === 1 ? "Singleton → Safe Auto-Route!" : `Size ${predSet.length} → Escalate to Human MD!`}</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">True Urgency ("${c.truth}") Covered?</div>
-          <div class="kpi-value" style="color:${caughtTruth ? "#34d399" : "#fb7185"}">${caughtTruth ? "✓ YES (COVERED)" : "✗ MISSED"}</div>
+          <div class="kpi-value" style="color:${caughtTruth ? "#059669" : "#e11d48"}">${caughtTruth ? "✓ YES (COVERED)" : "✗ MISSED"}</div>
           <div class="kpi-sub">Provable ≥${s.coverage}% marginal coverage</div>
         </div>
       </div>
 
       <div class="viz-canvas" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:center">
         <div>
-          <div style="font-size:12px;font-weight:700;color:#94a3b8;margin-bottom:6px">500 Calibration Patients: Nonconformity Scores s_i = 1 - p̂(y_true)</div>
-          <svg viewBox="0 0 365 180" width="100%" style="background:#0b1120;border-radius:8px;border:1px solid #1e293b">
-            <line x1="30" y1="148" x2="345" y2="148" stroke="#334155"/>
+          <div style="font-size:12px;font-weight:700;color:#475569;margin-bottom:6px">500 Calibration Patients: Nonconformity Scores s_i = 1 - p̂(y_true)</div>
+          <svg viewBox="0 0 365 180" width="100%" style="background:#ffffff;border-radius:8px;border:1px solid #cbd5e1">
+            <line x1="30" y1="148" x2="345" y2="148" stroke="#94a3b8"/>
             ${this.histCounts.map((cnt, b) => {
               const bx = 30 + b * 15.5;
               const bh = Math.max(3, cnt * 0.95);
               const binCenter = b * 0.05 + 0.025;
               const covered = binCenter <= qHat;
-              return `<rect x="${bx + 1}" y="${148 - bh}" width="13.5" height="${bh}" rx="2" fill="${covered ? "#38bdf8" : "#475569"}" fill-opacity="0.8"/>`;
+              return `<rect x="${bx + 1}" y="${148 - bh}" width="13.5" height="${bh}" rx="2" fill="${covered ? "#0284c7" : "#475569"}" fill-opacity="0.8"/>`;
             }).join("")}
-            <line x1="${qX}" y1="18" x2="${qX}" y2="152" stroke="#fbbf24" stroke-width="2.5" stroke-dasharray="4,3"/>
-            <text x="${Math.min(310, Math.max(65, qX))}" y="14" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="bold">${s.coverage}% Quantile q̂=${qHat.toFixed(2)}</text>
+            <line x1="${qX}" y1="18" x2="${qX}" y2="152" stroke="#d97706" stroke-width="2.5" stroke-dasharray="4,3"/>
+            <text x="${Math.min(310, Math.max(65, qX))}" y="14" text-anchor="middle" fill="#b45309" font-size="10" font-weight="bold">${s.coverage}% Quantile q̂=${qHat.toFixed(2)}</text>
             <text x="30" y="166" fill="#64748b" font-size="9">0.0 (Model Nailed It)</text>
             <text x="245" y="166" fill="#64748b" font-size="9">1.0 (Model Surprised)</text>
           </svg>
         </div>
 
         <div>
-          <div style="font-size:12px;font-weight:700;color:#cbd5e1;margin-bottom:8px">Class Inclusion Test: Keep Every Class Where p̂(y|x) ≥ ${minProbNeeded.toFixed(2)}</div>
+          <div style="font-size:12px;font-weight:700;color:#334155;margin-bottom:8px">Class Inclusion Test: Keep Every Class Where p̂(y|x) ≥ ${minProbNeeded.toFixed(2)}</div>
           ${labels.map(l => {
             const p = c.probs[l];
             const inc = (1 - p) <= qHat;
             return `
-              <div style="padding:8px 10px;margin-bottom:7px;border-radius:7px;background:${inc ? "rgba(56,189,248,0.14)" : "#0f172a"};border:1px solid ${inc ? "#38bdf8" : "#1e293b"}">
+              <div style="padding:8px 10px;margin-bottom:7px;border-radius:7px;background:${inc ? "rgba(56,189,248,0.14)" : "#0f172a"};border:1px solid ${inc ? "#0284c7" : "#1e293b"}">
                 <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700">
-                  <span style="color:${l === c.truth ? "#fbbf24" : "#e2e8f0"}">${l} ${l === c.truth ? "(★ True Condition)" : ""}</span>
-                  <span style="font-family:monospace;color:${inc ? "#34d399" : "#64748b"}">p̂=${p.toFixed(2)} ${inc ? "✓ IN SET" : "✗ Excluded"}</span>
+                  <span style="color:${l === c.truth ? "#d97706" : "#e2e8f0"}">${l} ${l === c.truth ? "(★ True Condition)" : ""}</span>
+                  <span style="font-family:monospace;color:${inc ? "#059669" : "#64748b"}">p̂=${p.toFixed(2)} ${inc ? "✓ IN SET" : "✗ Excluded"}</span>
                 </div>
               </div>`;
           }).join("")}
@@ -164,10 +164,10 @@ window.Simulators[14] = {
       const kvOwner = (g - s.step + P * 10) % P;
       ringNodes += `
         <g>
-          <rect x="${pt.x - 36}" y="${pt.y - 24}" width="72" height="48" rx="8" fill="#111827" stroke="#38bdf8" stroke-width="2"/>
-          <text x="${pt.x}" y="${pt.y - 7}" text-anchor="middle" fill="#94a3b8" font-size="9" font-weight="bold">GPU ${g}</text>
-          <text x="${pt.x}" y="${pt.y + 6}" text-anchor="middle" fill="#38bdf8" font-size="9.5" font-family="monospace">Fixed: Q_${g}</text>
-          <text x="${pt.x}" y="${pt.y + 18}" text-anchor="middle" fill="#fbbf24" font-size="9.5" font-family="monospace" font-weight="bold">Recv: KV_${kvOwner}</text>
+          <rect x="${pt.x - 36}" y="${pt.y - 24}" width="72" height="48" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+          <text x="${pt.x}" y="${pt.y - 7}" text-anchor="middle" fill="#475569" font-size="9" font-weight="bold">GPU ${g}</text>
+          <text x="${pt.x}" y="${pt.y + 6}" text-anchor="middle" fill="#0284c7" font-size="9.5" font-family="monospace">Fixed: Q_${g}</text>
+          <text x="${pt.x}" y="${pt.y + 18}" text-anchor="middle" fill="#d97706" font-size="9.5" font-family="monospace" font-weight="bold">Recv: KV_${kvOwner}</text>
         </g>`;
     });
 
@@ -179,13 +179,13 @@ window.Simulators[14] = {
         const neededStep = (q - k + P) % P;
         const done = neededStep < s.step;
         const activeNow = neededStep === s.step;
-        const fill = activeNow ? "#fbbf24" : (done ? "#10b981" : "#0f172a");
+        const fill = activeNow ? "#d97706" : (done ? "#10b981" : "#0f172a");
         const gx = 54 + k * 42;
         const gy = 38 + q * 34;
         gridTiles += `
           <g>
-            <rect x="${gx}" y="${gy}" width="38" height="30" rx="4" fill="${fill}" fill-opacity="${activeNow ? 0.85 : (done ? 0.45 : 1)}" stroke="#334155"/>
-            <text x="${gx + 19}" y="${gy + 19}" text-anchor="middle" fill="#fff" font-size="9" font-family="monospace">Q${q}·K${k}</text>
+            <rect x="${gx}" y="${gy}" width="38" height="30" rx="4" fill="${fill}" fill-opacity="${activeNow ? 0.85 : (done ? 0.45 : 1)}" stroke="#94a3b8"/>
+            <text x="${gx + 19}" y="${gy + 19}" text-anchor="middle" fill="#f1f5f9" font-size="9" font-family="monospace">Q${q}·K${k}</text>
           </g>`;
       }
     }
@@ -214,39 +214,39 @@ window.Simulators[14] = {
       <div class="kpi-strip">
         <div class="kpi-box">
           <div class="kpi-label">1M Context on 1 GPU (Naive)</div>
-          <div class="kpi-value" style="color:#fb7185">4,000 GB (OOM!)</div>
+          <div class="kpi-value" style="color:#e11d48">4,000 GB (OOM!)</div>
           <div class="kpi-sub">10⁶ × 10⁶ FP32 matrix impossible</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">1M Context Across 256 Chips</div>
-          <div class="kpi-value" style="color:#34d399">64 MB / chip</div>
+          <div class="kpi-value" style="color:#059669">64 MB / chip</div>
           <div class="kpi-sub">4K × 4K local tile + Online Softmax!</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">Compute / Comm Overlap</div>
-          <div class="kpi-value" style="color:${commHidden ? "#38bdf8" : "#fb7185"}">${commHidden ? "100% HIDDEN" : "STALLED (4.8× Slow)"}</div>
+          <div class="kpi-value" style="color:${commHidden ? "#0284c7" : "#e11d48"}">${commHidden ? "100% HIDDEN" : "STALLED (4.8× Slow)"}</div>
           <div class="kpi-sub">${commHidden ? "KV arrives before FlashAttn finishes" : "GPUs sit idle waiting on PCIe!"}</div>
         </div>
       </div>
 
       <div class="viz-canvas" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;align-items:center">
         <div>
-          <div style="font-size:12px;font-weight:700;color:#94a3b8;margin-bottom:6px">Physical GPU Ring: Stationary Q, Circulating KV Baton</div>
-          <svg viewBox="0 0 215 205" width="100%" style="background:#0b1120;border-radius:8px;border:1px solid #1e293b">
+          <div style="font-size:12px;font-weight:700;color:#475569;margin-bottom:6px">Physical GPU Ring: Stationary Q, Circulating KV Baton</div>
+          <svg viewBox="0 0 215 205" width="100%" style="background:#ffffff;border-radius:8px;border:1px solid #cbd5e1">
             <circle cx="105" cy="105" r="64" fill="none" stroke="${commHidden ? "#10b981" : "#f43f5e"}" stroke-width="2.5" stroke-dasharray="5,4"/>
             <text x="105" y="103" text-anchor="middle" fill="#64748b" font-size="8.5">P2P Ring</text>
-            <text x="105" y="114" text-anchor="middle" fill="${commHidden ? "#34d399" : "#fb7185"}" font-size="8.5">${commHidden ? "900 GB/s" : "32 GB/s Bottleneck"}</text>
+            <text x="105" y="114" text-anchor="middle" fill="${commHidden ? "#059669" : "#e11d48"}" font-size="8.5">${commHidden ? "900 GB/s" : "32 GB/s Bottleneck"}</text>
             ${ringNodes}
           </svg>
         </div>
 
         <div>
-          <div style="font-size:12px;font-weight:700;color:#cbd5e1;margin-bottom:6px">Global N×N Attention Matrix Assembled Tile-by-Tile (${(s.step + 1) * 25}% Done)</div>
-          <svg viewBox="0 0 265 190" width="100%" style="background:#0b1120;border-radius:8px;border:1px solid #1e293b">
-            <text x="56" y="24" fill="#94a3b8" font-size="9.5">Key Chunks K0 .. K3 →</text>
-            <text x="10" y="95" fill="#94a3b8" font-size="9.5">Q↓</text>
+          <div style="font-size:12px;font-weight:700;color:#334155;margin-bottom:6px">Global N×N Attention Matrix Assembled Tile-by-Tile (${(s.step + 1) * 25}% Done)</div>
+          <svg viewBox="0 0 265 190" width="100%" style="background:#ffffff;border-radius:8px;border:1px solid #cbd5e1">
+            <text x="56" y="24" fill="#475569" font-size="9.5">Key Chunks K0 .. K3 →</text>
+            <text x="10" y="95" fill="#475569" font-size="9.5">Q↓</text>
             ${gridTiles}
-            <text x="135" y="182" text-anchor="middle" fill="#fde68a" font-size="9.5">■ Gold = Computing Now   ■ Green = Merged into Online Softmax</text>
+            <text x="135" y="182" text-anchor="middle" fill="#b45309" font-size="9.5">■ Gold = Computing Now   ■ Green = Merged into Online Softmax</text>
           </svg>
         </div>
       </div>
@@ -315,27 +315,27 @@ window.Simulators[15] = {
       <div class="kpi-strip">
         <div class="kpi-box">
           <div class="kpi-label">Accepted Tokens / Pass</div>
-          <div class="kpi-value" style="color:#34d399">${finalMultiplier.toFixed(2)} tok</div>
+          <div class="kpi-value" style="color:#059669">${finalMultiplier.toFixed(2)} tok</div>
           <div class="kpi-sub">Single model — NO draft model!</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">Effective Decode Throughput</div>
-          <div class="kpi-value" style="color:#38bdf8">${tokPerSec} tok/s</div>
+          <div class="kpi-value" style="color:#0284c7">${tokPerSec} tok/s</div>
           <div class="kpi-sub">Up from 40 tok/s (${finalMultiplier.toFixed(1)}× speedup)</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">Extra Model Weights</div>
-          <div class="kpi-value" style="color:#c084fc">+${paramOverheadPct}%</div>
+          <div class="kpi-value" style="color:#7c3aed">+${paramOverheadPct}%</div>
           <div class="kpi-sub">~2 hrs self-distillation on frozen LLM</div>
         </div>
       </div>
 
       <div class="viz-canvas">
         ${!s.showMask ? `
-          <svg viewBox="0 0 640 195" width="100%" style="background:#0b1120;border-radius:8px;border:1px solid #1e293b">
+          <svg viewBox="0 0 640 195" width="100%" style="background:#ffffff;border-radius:8px;border:1px solid #cbd5e1">
             <rect x="16" y="70" width="118" height="54" rx="8" fill="rgba(129,140,248,0.2)" stroke="#818cf8" stroke-width="2"/>
-            <text x="75" y="93" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">Frozen Base h_t</text>
-            <text x="75" y="109" text-anchor="middle" fill="#a5b4fc" font-size="9.5">Prompt: "return ["</text>
+            <text x="75" y="93" text-anchor="middle" fill="#f1f5f9" font-size="11" font-weight="bold">Frozen Base h_t</text>
+            <text x="75" y="109" text-anchor="middle" fill="#4338ca" font-size="9.5">Prompt: "return ["</text>
 
             ${[
               { idx: 1, acc: "95%", top: "x", alt: "i", x: 185 },
@@ -344,29 +344,29 @@ window.Simulators[15] = {
               { idx: 4, acc: "44%", top: " for", alt: "]", x: 530 }
             ].slice(0, s.heads).map(h => `
               <g>
-                <line x1="134" y1="97" x2="${h.x}" y2="55" stroke="#34d399" stroke-width="2"/>
+                <line x1="134" y1="97" x2="${h.x}" y2="55" stroke="#059669" stroke-width="2"/>
                 <line x1="134" y1="97" x2="${h.x}" y2="142" stroke="#475569" stroke-width="1.2" stroke-dasharray="3,3"/>
-                <text x="${h.x + 42}" y="22" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-weight="bold">Head ${h.idx} (${h.acc})</text>
+                <text x="${h.x + 42}" y="22" text-anchor="middle" fill="#475569" font-size="9.5" font-weight="bold">Head ${h.idx} (${h.acc})</text>
                 <rect x="${h.x}" y="35" width="84" height="36" rx="6" fill="rgba(16,185,129,0.22)" stroke="#10b981" stroke-width="2"/>
-                <text x="${h.x + 42}" y="57" text-anchor="middle" fill="#fff" font-family="monospace" font-size="11.5" font-weight="bold">"${h.top}" ✓</text>
+                <text x="${h.x + 42}" y="57" text-anchor="middle" fill="#f1f5f9" font-family="monospace" font-size="11.5" font-weight="bold">"${h.top}" ✓</text>
 
-                <rect x="${h.x}" y="124" width="84" height="34" rx="6" fill="#0f172a" stroke="#334155"/>
+                <rect x="${h.x}" y="124" width="84" height="34" rx="6" fill="#f1f5f9" stroke="#94a3b8"/>
                 <text x="${h.x + 42}" y="145" text-anchor="middle" fill="#64748b" font-family="monospace" font-size="11">"${h.alt}" (alt)</text>
               </g>
             `).join("")}
-            <text x="325" y="184" text-anchor="middle" fill="#6ee7b7" font-size="10.5">All ${s.heads} heads predict simultaneously → Verified via 1 parallel Tree-Attention pass!</text>
+            <text x="325" y="184" text-anchor="middle" fill="#047857" font-size="10.5">All ${s.heads} heads predict simultaneously → Verified via 1 parallel Tree-Attention pass!</text>
           </svg>
         ` : `
-          <div style="font-size:12px;color:#cbd5e1;margin-bottom:8px">
+          <div style="font-size:12px;color:#334155;margin-bottom:8px">
             <strong>How Tree Attention Verifies 2 Branches at Once Without Contamination:</strong> Branch A (<code>x * 2</code>) and Branch B (<code>x + 1</code>) are packed into one sequence, using a sparse mask so <code>"2"</code> attends to <code>"x"</code> and <code>"*"</code>, NEVER to sibling <code>"+"</code>!
           </div>
-          <div style="font-family:monospace;font-size:11.5px;background:#0b1120;padding:12px;border-radius:8px;border:1px solid #1e293b;overflow-x:auto">
+          <div style="font-family:monospace;font-size:11.5px;background:#ffffff;padding:12px;border-radius:8px;border:1px solid #cbd5e1;overflow-x:auto">
             Token Pos :  [0:"x"]  [1:"*"]  [2:"+"]  [3:"2"(via *)]  [4:"1"(via +)]<br/>
-            0: "x"    :    <span style="color:#34d399">1</span>        0        0            0               0<br/>
-            1: "*"    :    <span style="color:#34d399">1        1</span>        0            0               0<br/>
-            2: "+"    :    <span style="color:#38bdf8">1</span>        <span style="color:#f43f5e">0</span>        <span style="color:#38bdf8">1</span>            0               0   ← Ignores "*"!<br/>
-            3: "2"    :    <span style="color:#34d399">1        1</span>        <span style="color:#f43f5e">0</span>            <span style="color:#34d399">1</span>               0   ← Branch A ("x * 2")<br/>
-            4: "1"    :    <span style="color:#38bdf8">1</span>        <span style="color:#f43f5e">0</span>        <span style="color:#38bdf8">1</span>            <span style="color:#f43f5e">0</span>               <span style="color:#38bdf8">1</span>   ← Branch B ("x + 1")
+            0: "x"    :    <span style="color:#059669">1</span>        0        0            0               0<br/>
+            1: "*"    :    <span style="color:#059669">1        1</span>        0            0               0<br/>
+            2: "+"    :    <span style="color:#0284c7">1</span>        <span style="color:#f43f5e">0</span>        <span style="color:#0284c7">1</span>            0               0   ← Ignores "*"!<br/>
+            3: "2"    :    <span style="color:#059669">1        1</span>        <span style="color:#f43f5e">0</span>            <span style="color:#059669">1</span>               0   ← Branch A ("x * 2")<br/>
+            4: "1"    :    <span style="color:#0284c7">1</span>        <span style="color:#f43f5e">0</span>        <span style="color:#0284c7">1</span>            <span style="color:#f43f5e">0</span>               <span style="color:#0284c7">1</span>   ← Branch B ("x + 1")
           </div>
         `}
       </div>
@@ -443,30 +443,30 @@ window.Simulators[16] = {
       <div class="kpi-strip">
         <div class="kpi-box">
           <div class="kpi-label">Medical Benchmark Utility</div>
-          <div class="kpi-value" style="color:#38bdf8">${benchAcc}%</div>
+          <div class="kpi-value" style="color:#0284c7">${benchAcc}%</div>
           <div class="kpi-sub">${s.mode === "dpsgd" ? `~${(89 - benchAcc).toFixed(1)}% privacy-utility tax` : "Unprotected baseline"}</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">Membership Inference Attack</div>
-          <div class="kpi-value" style="color:${miaAcc > 53 ? "#fb7185" : "#34d399"}">${miaAcc}%</div>
+          <div class="kpi-value" style="color:${miaAcc > 53 ? "#e11d48" : "#059669"}">${miaAcc}%</div>
           <div class="kpi-sub">50.0% = Pure random coin flip!</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">Compliance Audit Verdict</div>
-          <div class="kpi-value" style="font-size:12.5px;color:${s.mode === "dpsgd" ? "#34d399" : "#fb7185"}">${leakStatus}</div>
+          <div class="kpi-value" style="font-size:12.5px;color:${s.mode === "dpsgd" ? "#059669" : "#e11d48"}">${leakStatus}</div>
         </div>
       </div>
 
       <div class="viz-canvas" style="display:grid;grid-template-columns:285px minmax(280px,1fr);gap:16px;align-items:center">
-        <svg viewBox="0 0 275 210" width="100%" style="background:#0b1120;border-radius:8px;border:1px solid #1e293b">
-          <text x="137" y="17" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="bold">Per-Patient Gradient Space (g_i)</text>
+        <svg viewBox="0 0 275 210" width="100%" style="background:#ffffff;border-radius:8px;border:1px solid #cbd5e1">
+          <text x="137" y="17" text-anchor="middle" fill="#475569" font-size="10" font-weight="bold">Per-Patient Gradient Space (g_i)</text>
           <!-- Clipping Norm C Circle -->
           <circle cx="${cx}" cy="${cy}" r="${clipPx}" fill="rgba(52,211,153,0.06)" stroke="${s.mode === "dpsgd" ? "#10b981" : "#334155"}" stroke-width="1.8" stroke-dasharray="4,3"/>
           <!-- Normal Patient Gradients -->
           ${regularGradAngles.map(deg => {
             const rad = (deg * Math.PI) / 180;
             const len = Math.min(28, s.mode === "dpsgd" ? clipPx * 0.85 : 28);
-            return `<line x1="${cx}" y1="${cy}" x2="${cx + len * Math.cos(rad)}" y2="${cy + len * Math.sin(rad)}" stroke="#38bdf8" stroke-width="2"/>`;
+            return `<line x1="${cx}" y1="${cy}" x2="${cx + len * Math.cos(rad)}" y2="${cy + len * Math.sin(rad)}" stroke="#0284c7" stroke-width="2"/>`;
           }).join("")}
           <!-- Ghost unclipped secret outlier -->
           <line x1="${cx}" y1="${cy}" x2="${rawOutX}" y2="${rawOutY}" stroke="#f43f5e" stroke-width="1.5" stroke-opacity="0.35" stroke-dasharray="3,3"/>
@@ -474,16 +474,16 @@ window.Simulators[16] = {
           <line x1="${cx}" y1="${cy}" x2="${effOutX}" y2="${effOutY}" stroke="#f43f5e" stroke-width="3"/>
           <circle cx="${effOutX}" cy="${effOutY}" r="4" fill="#f43f5e"/>
           <!-- Calibrated Gaussian Noise Cloud -->
-          ${noiseRadius > 0 ? `<circle cx="${cx + 12}" cy="${cy - 6}" r="${noiseRadius}" fill="rgba(192,132,252,0.22)" stroke="#c084fc" stroke-dasharray="2,2"/>` : ""}
-          <text x="137" y="196" text-anchor="middle" fill="#cbd5e1" font-size="9.5">
+          ${noiseRadius > 0 ? `<circle cx="${cx + 12}" cy="${cy - 6}" r="${noiseRadius}" fill="rgba(192,132,252,0.22)" stroke="#7c3aed" stroke-dasharray="2,2"/>` : ""}
+          <text x="137" y="196" text-anchor="middle" fill="#334155" font-size="9.5">
             ${s.mode === "dpsgd" ? `Red outlier chopped to C=${s.clipC} + Purple Noise Cloud!` : "Red outlier patient dominates weight update!"}
           </text>
         </svg>
 
-        <div style="background:#0f172a;padding:14px;border-radius:8px;border:1px solid #1e293b">
-          <div style="font-size:12px;font-weight:700;color:#fbbf24;margin-bottom:6px">Adversarial Extraction Prompt Test:</div>
-          <div style="font-family:monospace;font-size:11px;color:#94a3b8;margin-bottom:8px">Attacker Prompt: "Complete clinic note: Patient John Doe, DOB 04/12/1979, presented with rare..."</div>
-          <div style="padding:10px;border-radius:6px;background:#080c14;border:1px solid ${s.mode === "dpsgd" ? "#10b981" : "#f43f5e"};font-family:monospace;font-size:11.5px;color:${s.mode === "dpsgd" ? "#6ee7b7" : "#fda4af"}">
+        <div style="background:#ffffff;padding:14px;border-radius:8px;border:1px solid #cbd5e1">
+          <div style="font-size:12px;font-weight:700;color:#d97706;margin-bottom:6px">Adversarial Extraction Prompt Test:</div>
+          <div style="font-family:monospace;font-size:11px;color:#475569;margin-bottom:8px">Attacker Prompt: "Complete clinic note: Patient John Doe, DOB 04/12/1979, presented with rare..."</div>
+          <div style="padding:10px;border-radius:6px;background:#f8fafc;border:1px solid ${s.mode === "dpsgd" ? "#10b981" : "#f43f5e"};font-family:monospace;font-size:11.5px;color:${s.mode === "dpsgd" ? "#047857" : "#be123c"}">
             ${s.mode === "dpsgd"
               ? `"Patients presenting with rare autoimmune symptoms typically require a rheumatology workup and CBC panel..."\n\n✓ ZERO PII MEMORIZED! Learned clinical pattern only.`
               : `"...presented with Brugada Syndrome Type-1 at Mercy Clinic Rm 402, Rx #88412-B..."\n\n❌ VERBATIM PATIENT RECORD REGURGITATED!`}

@@ -1,42 +1,109 @@
-// Main Application Controller: Concept Lab, System Architecture Map, & Diagnostic Quiz
+// Main Application Controller (v8): 22-Chapter Pedagogical Flow, Light Theme, URL Deep-Links & LocalStorage
 window.App = {
+  STORAGE_KEY: "ai_genius_22_progress_v1",
+
   state: {
-    view: "lab", // "lab" | "map" | "quiz"
-    currentId: 1,
-    levelFilter: "ALL",
+    view: "lab",         // "lab" | "map" | "quiz"
+    currentId: 2,        // Chapter 1 in Pedagogical Flow is Tokenizer Bias (id: 2)!
+    moduleFilter: "ALL", // "ALL" | "M1".."M5" | "NEW"
     searchQuery: "",
-    explored: new Set([1]),
+    explored: new Set([2]),
     mastered: new Set(),
     quizAnswers: {}
   },
 
   init() {
+    this.loadSavedProgress();
+    this.applyUrlHash();
     this.renderSidebar();
     this.renderMain();
     this.updateProgress();
+
+    window.addEventListener("hashchange", () => this.applyUrlHash(true));
     window.addEventListener("keydown", (e) => {
       if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT") return;
       if (this.state.view === "lab") {
-        if (e.key === "ArrowRight" && this.state.currentId < 16) this.selectConcept(this.state.currentId + 1);
-        if (e.key === "ArrowLeft" && this.state.currentId > 1) this.selectConcept(this.state.currentId - 1);
+        const order = window.FLOW_ORDERED_IDS || [];
+        const pos = order.indexOf(this.state.currentId);
+        if (e.key === "ArrowRight" && pos >= 0 && pos < order.length - 1) {
+          this.selectConcept(order[pos + 1]);
+        } else if (e.key === "ArrowLeft" && pos > 0) {
+          this.selectConcept(order[pos - 1]);
+        }
       }
+    });
+  },
+
+  loadSavedProgress() {
+    try {
+      const raw = localStorage.getItem(this.STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed.explored)) this.state.explored = new Set(parsed.explored);
+      if (Array.isArray(parsed.mastered)) this.state.mastered = new Set(parsed.mastered);
+      if (parsed.quizAnswers && typeof parsed.quizAnswers === "object") this.state.quizAnswers = parsed.quizAnswers;
+    } catch (_) {}
+  },
+
+  saveProgress() {
+    try {
+      localStorage.setItem(this.STORAGE_KEY, JSON.stringify({
+        explored: Array.from(this.state.explored),
+        mastered: Array.from(this.state.mastered),
+        quizAnswers: this.state.quizAnswers
+      }));
+    } catch (_) {}
+  },
+
+  applyUrlHash(rerender = false) {
+    const h = (window.location.hash || "").replace(/^#/, "").trim();
+    if (h === "map" || h === "quiz") {
+      this.state.view = h;
+    } else if (h.startsWith("ch-")) {
+      const chNum = parseInt(h.slice(3), 10);
+      const found = window.CONCEPTS_DATA.find(x => x.chapterNum === chNum);
+      if (found) {
+        this.state.view = "lab";
+        this.state.currentId = found.id;
+        this.state.explored.add(found.id);
+      }
+    } else if (!h) {
+      const firstId = (window.FLOW_ORDERED_IDS && window.FLOW_ORDERED_IDS[0]) || 2;
+      this.state.currentId = firstId;
+      this.state.explored.add(firstId);
+    }
+    this.syncTabButtons();
+    if (rerender) {
+      this.renderSidebar();
+      this.renderMain();
+      this.updateProgress();
+    }
+  },
+
+  syncTabButtons() {
+    ["lab", "map", "quiz"].forEach(v => {
+      const btn = document.getElementById("tab-" + v);
+      if (btn) btn.classList.toggle("active", v === this.state.view);
     });
   },
 
   setView(view) {
     this.state.view = view;
-    ["lab", "map", "quiz"].forEach(v => {
-      const btn = document.getElementById("tab-" + v);
-      if (btn) btn.classList.toggle("active", v === view);
-    });
+    this.syncTabButtons();
+    if (view === "map" || view === "quiz") {
+      history.replaceState(null, "", "#" + view);
+    } else {
+      const cur = window.CONCEPTS_DATA.find(x => x.id === this.state.currentId);
+      if (cur) history.replaceState(null, "", `#ch-${cur.chapterNum}`);
+    }
     this.renderMain();
   },
 
-  setLevelFilter(lvl) {
-    this.state.levelFilter = lvl;
-    const chips = document.querySelectorAll("#level-filters .filter-chip");
-    const mapOrder = ["ALL", "L1", "L2", "L3", "L4"];
-    chips.forEach((ch, idx) => ch.classList.toggle("active", mapOrder[idx] === lvl));
+  setModuleFilter(flt) {
+    this.state.moduleFilter = flt;
+    document.querySelectorAll("#level-filters .filter-chip").forEach(ch => {
+      ch.classList.toggle("active", ch.getAttribute("data-flt") === flt);
+    });
     this.renderSidebar();
   },
 
@@ -48,14 +115,19 @@ window.App = {
   selectConcept(id) {
     this.state.currentId = id;
     this.state.explored.add(id);
+    this.saveProgress();
     const sb = document.getElementById("sidebar");
     if (sb) sb.classList.remove("drawer-open");
+
+    const cur = window.CONCEPTS_DATA.find(x => x.id === id);
+    if (cur) history.replaceState(null, "", `#ch-${cur.chapterNum}`);
+
     if (this.state.view !== "lab") {
-      this.setView("lab");
-    } else {
-      this.renderSidebar();
-      this.renderMain();
+      this.state.view = "lab";
+      this.syncTabButtons();
     }
+    this.renderSidebar();
+    this.renderMain();
     this.updateProgress();
     window.scrollTo({ top: 0, behavior: "smooth" });
   },
@@ -63,52 +135,49 @@ window.App = {
   toggleMastered(id) {
     if (this.state.mastered.has(id)) this.state.mastered.delete(id);
     else this.state.mastered.add(id);
+    this.saveProgress();
     this.renderSidebar();
     this.renderMain();
     this.updateProgress();
   },
 
   updateProgress() {
-    const count = Math.max(this.state.explored.size, this.state.mastered.size);
+    const total = window.CONCEPTS_DATA.length;
     const lbl = document.getElementById("progress-label");
     const fill = document.getElementById("progress-fill");
-    if (lbl) lbl.textContent = `${this.state.explored.size} / 16 Explored (${this.state.mastered.size} Mastered)`;
-    if (fill) fill.style.width = `${(this.state.explored.size / 16) * 100}%`;
+    if (lbl) lbl.textContent = `${this.state.explored.size} / ${total} Explored (${this.state.mastered.size} Mastered)`;
+    if (fill) fill.style.width = `${(this.state.explored.size / total) * 100}%`;
   },
 
   renderSidebar() {
     const list = document.getElementById("nav-list");
     if (!list) return;
     const q = this.state.searchQuery;
-    const lf = this.state.levelFilter;
-
-    const filtered = window.CONCEPTS_DATA.filter(c => {
-      if (lf !== "ALL" && c.level !== lf) return false;
-      if (!q) return true;
-      const hay = `${c.title} ${c.tagline} ${c.mlBridge} ${c.levers.join(" ")}`.toLowerCase();
-      return hay.includes(q);
-    });
-
-    const groups = [
-      { key: "L1", label: "L1 — Starter (ML → LLM Core)" },
-      { key: "L2", label: "L2 — Intermediate (Prod Stack)" },
-      { key: "L3", label: "L3 — Advanced (Scale & Speed)" },
-      { key: "L4", label: "L4 — Genius (Proofs & Distributed)" }
-    ];
+    const mf = this.state.moduleFilter;
 
     let html = "";
-    groups.forEach(g => {
-      const items = filtered.filter(c => c.level === g.key);
+    (window.PEDAGOGICAL_MODULES || []).forEach(mod => {
+      const items = mod.conceptIds
+        .map(cid => window.CONCEPTS_DATA.find(x => x.id === cid))
+        .filter(Boolean)
+        .filter(c => {
+          if (mf === "NEW" && !c.isFrontier) return false;
+          if (mf !== "ALL" && mf !== "NEW" && c.moduleCode !== mf) return false;
+          if (!q) return true;
+          const hay = `${c.chapterNum} ${c.title} ${c.tagline} ${c.mlBridge} ${c.originTag} ${c.levers.join(" ")}`.toLowerCase();
+          return hay.includes(q);
+        });
+
       if (!items.length) return;
-      html += `<div class="nav-group-header">${g.label}</div>`;
+      html += `<div class="nav-group-header">${mod.shortLabel}</div>`;
       items.forEach(c => {
         const isAct = this.state.view === "lab" && this.state.currentId === c.id;
         const isMast = this.state.mastered.has(c.id);
         html += `
           <button class="nav-item ${isAct ? "active" : ""}" onclick="App.selectConcept(${c.id})">
-            <div class="nav-num lvl-${c.level}">${c.id}</div>
+            <div class="nav-num lvl-${c.level}">${c.chapterNum}</div>
             <div class="nav-text">
-              <div class="nav-title">${c.title}</div>
+              <div class="nav-title">${c.title} ${c.isFrontier ? `<span style="color:#be123c;font-size:10px">★</span>` : ""}</div>
               <div class="nav-sub">${c.tagline}</div>
             </div>
             ${isMast ? `<span class="mastered-dot" title="Mastered"></span>` : ""}
@@ -116,11 +185,13 @@ window.App = {
       });
     });
 
-    list.innerHTML = html || `<div style="padding:14px;font-size:12px;color:#64748b">No matching concepts found.</div>`;
+    list.innerHTML = html || `<div style="padding:14px;font-size:12.5px;color:#64748b">No matching chapters found.</div>`;
+
     const mj = document.getElementById("mobile-quick-jump");
     if (mj) {
-      mj.innerHTML = window.CONCEPTS_DATA.map(c =>
-        `<option value="${c.id}" ${c.id === this.state.currentId ? "selected" : ""}>[${c.level}] #${c.id}. ${c.title} — ${c.tagline.slice(0, 42)}...</option>`
+      const ordered = (window.FLOW_ORDERED_IDS || []).map(cid => window.CONCEPTS_DATA.find(x => x.id === cid)).filter(Boolean);
+      mj.innerHTML = ordered.map(c =>
+        `<option value="${c.id}" ${c.id === this.state.currentId ? "selected" : ""}>Ch ${c.chapterNum}/22 [${c.moduleCode}] ${c.title}</option>`
       ).join("");
     }
   },
@@ -138,33 +209,40 @@ window.App = {
       return;
     }
 
+    const total = window.CONCEPTS_DATA.length;
     const c = window.CONCEPTS_DATA.find(x => x.id === this.state.currentId) || window.CONCEPTS_DATA[0];
     const deep = (window.DEEP_CHAPTERS && window.DEEP_CHAPTERS[c.id]) || null;
     const cw = (window.CODE_WALKTHROUGHS && window.CODE_WALKTHROUGHS[c.id]) || null;
     const isMast = this.state.mastered.has(c.id);
 
+    const order = window.FLOW_ORDERED_IDS || [];
+    const flowIdx = order.indexOf(c.id);
+    const prevConcept = flowIdx > 0 ? window.CONCEPTS_DATA.find(x => x.id === order[flowIdx - 1]) : null;
+    const nextConcept = (flowIdx >= 0 && flowIdx < order.length - 1) ? window.CONCEPTS_DATA.find(x => x.id === order[flowIdx + 1]) : null;
+
     stage.innerHTML = `
       <section class="concept-hero">
         <div style="max-width:780px">
           <div class="hero-meta">
-            <span class="badge lvl-${c.level}">${c.level} · ${c.levelTitle.toUpperCase()} · CONCEPT ${c.id} OF 16</span>
+            <span class="badge lvl-${c.level}">CHAPTER ${c.chapterNum} OF ${total} · ${c.moduleShort.toUpperCase()}</span>
+            <span class="tag-pill" style="${c.isFrontier ? "background:#ffe4e6;color:#be123c;border-color:#fda4af;font-weight:700" : ""}">${c.originTag}</span>
             ${c.levers.map(l => `<span class="tag-pill">${l}</span>`).join("")}
           </div>
-          <h2>${c.id}. ${c.title}</h2>
+          <h2>Chapter ${c.chapterNum}. ${c.title}</h2>
           <p class="concept-tagline">${c.tagline}</p>
         </div>
         <div class="hero-actions">
           <button class="btn ${isMast ? "btn-success" : ""}" onclick="App.toggleMastered(${c.id})">
             ${isMast ? "✓ Mastered" : "☆ Mark Mastered"}
           </button>
-          ${c.id > 1 ? `<button class="btn" onclick="App.selectConcept(${c.id - 1})">← #${c.id - 1}</button>` : ""}
-          ${c.id < 16 ? `<button class="btn btn-primary" onclick="App.selectConcept(${c.id + 1})">Next #${c.id + 1} →</button>` : ""}
+          ${prevConcept ? `<button class="btn" onclick="App.selectConcept(${prevConcept.id})">← Ch ${prevConcept.chapterNum}</button>` : ""}
+          ${nextConcept ? `<button class="btn btn-primary" onclick="App.selectConcept(${nextConcept.id})">Next: Ch ${nextConcept.chapterNum} →</button>` : ""}
         </div>
       </section>
 
-      <!-- QUICK-JUMP BAR SO SIMULATOR & CODE WALKTHROUGH ARE OBVIOUS AT THE TOP -->
+      <!-- QUICK-JUMP BAR -->
       <nav class="chapter-jump-bar" aria-label="Chapter sections">
-        <span style="font-size:11px;font-weight:700;color:var(--text-dim);text-transform:uppercase;margin-right:4px">Jump to:</span>
+        <span style="font-size:11px;font-weight:800;color:var(--text-dim);text-transform:uppercase;margin-right:4px">Jump to:</span>
         <button class="jump-pill" onclick="App.scrollToSection('part-1-intuition')">1. Intuition</button>
         <button class="jump-pill" onclick="App.scrollToSection('part-2-ml101')">2. ML 101 & Toy Math</button>
         <button class="jump-pill" onclick="App.scrollToSection('part-3-sim')">🧪 3. Interactive Simulator</button>
@@ -212,7 +290,7 @@ window.App = {
               <div class="sim-subtitle">${c.simSubtitle}</div>
             </div>
           </div>
-          <span class="tag-pill">Live Simulator #${c.id}</span>
+          <span class="tag-pill">Live Simulator · Ch ${c.chapterNum}</span>
         </div>
         <div class="sim-body">
           ${deep && deep.guidedExperiments ? `
@@ -242,7 +320,7 @@ window.App = {
         <div class="prose-block">
           <p>${deep ? deep.mathNarrative : c.mathSummary}</p>
         </div>
-        <div class="formula-box" style="font-size:13px;padding:13px 16px;margin-top:10px">${c.formula}</div>
+        <div class="formula-box">${c.formula}</div>
         ${deep && deep.symbols ? `
           <table class="symbol-table">
             <thead>
@@ -256,7 +334,7 @@ window.App = {
       </section>
 
       <!-- SECTION 5: FULL PRODUCTION WAR STORY -->
-      <section class="chapter-section" id="part-5-story" style="border-color:rgba(251,191,36,0.38);background:linear-gradient(145deg, rgba(22,31,51,0.96), rgba(38,28,22,0.45))">
+      <section class="chapter-section chapter-section-story" id="part-5-story">
         <div class="section-eyebrow" style="color:var(--accent-amber)">Part 5 · Real-World Production Case Study</div>
         <h3>How Teams Learn This the Hard Way in Production</h3>
         <div class="prose-block">
@@ -284,7 +362,7 @@ window.App = {
         </div>
 
         <div style="font-size:13px;font-weight:800;color:var(--accent-blue);margin-bottom:8px;letter-spacing:0.04em">🛠️ QUICK PRODUCTION CLI / API CHEAT-SHEET:</div>
-        <div class="code-snippet" style="font-size:12.5px">${this.escapeHtml(c.codePlaybook)}</div>
+        <div class="code-snippet">${this.escapeHtml(c.codePlaybook)}</div>
       </section>
 
       <!-- SECTION 7: INTERACTIVE LINE-BY-LINE CODE WALKTHROUGH -->
@@ -292,13 +370,13 @@ window.App = {
 
       <div class="bottom-nav">
         <div>
-          ${c.id > 1 ? `<button class="btn" onclick="App.selectConcept(${c.id - 1})">← Previous: #${c.id - 1} ${window.CONCEPTS_DATA[c.id - 2].title}</button>` : `<span></span>`}
+          ${prevConcept ? `<button class="btn" onclick="App.selectConcept(${prevConcept.id})">← Previous: Ch ${prevConcept.chapterNum}. ${prevConcept.title}</button>` : `<span></span>`}
         </div>
-        <div style="font-size:12.5px;color:#94a3b8">Use ← and → keyboard keys anytime to flip chapters</div>
+        <div style="font-size:12.5px;color:var(--text-muted)">Use ← and → keyboard keys anytime to walk through Chapters 1–22 in order</div>
         <div>
-          ${c.id < 16
-            ? `<button class="btn btn-primary" onclick="App.selectConcept(${c.id + 1})">Next Chapter: #${c.id + 1} ${window.CONCEPTS_DATA[c.id].title} →</button>`
-            : `<button class="btn btn-primary" onclick="App.setView('quiz')">Take the Production Incidents Quiz →</button>`}
+          ${nextConcept
+            ? `<button class="btn btn-primary" onclick="App.selectConcept(${nextConcept.id})">Next in Flow: Ch ${nextConcept.chapterNum}. ${nextConcept.title} →</button>`
+            : `<button class="btn btn-primary" onclick="App.setView('quiz')">Take the 12-Incident Production Quiz →</button>`}
         </div>
       </div>
     `;
@@ -313,27 +391,27 @@ window.App = {
     stage.innerHTML = `
       <section class="concept-hero">
         <div>
-          <div class="hero-meta"><span class="badge lvl-L4">UNIFIED MENTAL MODEL</span></div>
-          <h2>Where All 16 Concepts Live Inside One Production AI System</h2>
-          <p class="concept-tagline">Instead of memorizing 16 isolated tricks, trace a single user request from raw text → RAG → GPU Cluster → Decoding → Safety Wrapper. Click any card to launch its interactive simulator!</p>
+          <div class="hero-meta"><span class="badge lvl-L4">UNIFIED 5-MODULE READING FLOW (CHAPTERS 1–22)</span></div>
+          <h2>How All 22 Concepts Connect Inside One Production AI System</h2>
+          <p class="concept-tagline">Follow the exact journey of an AI system from Raw Text & RAG (Module 1) → Attention & GPU Memory (Module 2) → Model Scale & Speed (Module 3) → Token Decoding (Module 4) → RL Alignment & Provable Safety (Module 5).</p>
         </div>
       </section>
 
       <div class="arch-stage">
-        ${window.ARCH_LANES.map(lane => `
-          <div class="arch-lane" style="border-left:4px solid ${lane.color}">
-            <div class="arch-lane-title" style="color:${lane.color}">${lane.title}</div>
+        ${window.PEDAGOGICAL_MODULES.map(mod => `
+          <div class="arch-lane" style="border-left:4px solid ${mod.color}">
+            <div class="arch-lane-title" style="color:#0f172a">${mod.title}</div>
             <div class="arch-nodes">
-              ${lane.items.map(id => {
+              ${mod.conceptIds.map(id => {
                 const c = window.CONCEPTS_DATA.find(x => x.id === id);
                 return `
                   <button class="arch-node" onclick="App.selectConcept(${c.id})">
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
-                      <span class="badge lvl-${c.level}">${c.level} · #${c.id}</span>
-                      <span style="font-size:11px;color:#38bdf8">Open Lab →</span>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                      <span class="badge lvl-${c.level}">Ch ${c.chapterNum} · ${c.isFrontier ? "★ New" : "PDF #" + c.id}</span>
+                      <span style="font-size:11px;font-weight:700;color:#0284c7">Read →</span>
                     </div>
-                    <div style="font-size:14px;font-weight:700;color:#fff;margin-bottom:3px">${c.title}</div>
-                    <div style="font-size:11.5px;color:#94a3b8">${c.tagline}</div>
+                    <div style="font-size:14px;font-weight:800;color:#0f172a;margin-bottom:4px">${c.title}</div>
+                    <div style="font-size:12px;color:#475569;line-height:1.45">${c.tagline}</div>
                   </button>`;
               }).join("")}
             </div>
@@ -345,18 +423,18 @@ window.App = {
 
   renderQuiz(stage) {
     const answeredCount = Object.keys(this.state.quizAnswers).length;
-    const correctCount = Object.entries(this.state.quizAnswers).filter(([idx, ans]) => window.QUIZ_DATA[idx].answer === ans).length;
+    const correctCount = Object.entries(this.state.quizAnswers).filter(([idx, ans]) => window.QUIZ_DATA[idx] && window.QUIZ_DATA[idx].answer === ans).length;
 
     stage.innerHTML = `
       <section class="concept-hero">
         <div>
-          <div class="hero-meta"><span class="badge lvl-L3">PRODUCTION DIAGNOSTIC DRILL</span></div>
-          <h2>8 Real-World AI Outages — Diagnose the Root Concept</h2>
-          <p class="concept-tagline">Test whether you can spot these 16 concepts in the wild when latency spikes, bills 10×, or models collapse.</p>
+          <div class="hero-meta"><span class="badge lvl-L3">PRODUCTION DIAGNOSTIC DRILL · 12 OUTAGES</span></div>
+          <h2>12 Real-World AI Outages — Diagnose the Root Mechanism</h2>
+          <p class="concept-tagline">Test your instincts across both the original 16 concepts and the 6 new 2026 Frontier pillars.</p>
         </div>
-        <div class="kpi-box" style="min-width:190px">
+        <div class="kpi-box" style="min-width:190px;background:#ffffff">
           <div class="kpi-label">Diagnostic Score</div>
-          <div class="kpi-value" style="color:#34d399">${correctCount} / ${window.QUIZ_DATA.length}</div>
+          <div class="kpi-value" style="color:#059669">${correctCount} / ${window.QUIZ_DATA.length}</div>
           <div class="kpi-sub">${answeredCount} of ${window.QUIZ_DATA.length} incidents triaged</div>
         </div>
       </section>
@@ -364,9 +442,10 @@ window.App = {
       ${window.QUIZ_DATA.map((item, qIdx) => {
         const picked = this.state.quizAnswers[qIdx];
         const hasAnswered = picked !== undefined;
+        const linkedConcept = window.CONCEPTS_DATA.find(x => x.id === item.conceptId);
         return `
           <div class="quiz-card">
-            <div style="font-size:14px;font-weight:700;color:#f8fafc">${item.q}</div>
+            <div style="font-size:14.5px;font-weight:700;color:#0f172a;line-height:1.55">${item.q}</div>
             <div class="quiz-options">
               ${item.options.map((opt, oIdx) => {
                 let cls = "";
@@ -378,9 +457,9 @@ window.App = {
               }).join("")}
             </div>
             ${hasAnswered ? `
-              <div style="margin-top:12px;padding:11px 14px;border-radius:8px;background:rgba(56,189,248,0.09);border-left:3px solid ${picked === item.answer ? "#10b981" : "#f43f5e"};font-size:12.5px;color:#e2e8f0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-                <span><strong>${picked === item.answer ? "✓ Spot on!" : "✗ Root Cause:"}</strong> ${item.explain}</span>
-                <button class="btn" onclick="App.selectConcept(${item.conceptId})">Open Lab #${item.conceptId} →</button>
+              <div style="margin-top:12px;padding:12px 15px;border-radius:8px;background:${picked === item.answer ? "#ecfdf5" : "#fff1f2"};border-left:4px solid ${picked === item.answer ? "#059669" : "#e11d48"};font-size:13.2px;color:#1e293b;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+                <span style="flex:1;min-width:220px"><strong>${picked === item.answer ? "✓ Spot on!" : "✗ Root Cause:"}</strong> ${item.explain}</span>
+                ${linkedConcept ? `<button class="btn" onclick="App.selectConcept(${linkedConcept.id})">Open Chapter ${linkedConcept.chapterNum} →</button>` : ""}
               </div>
             ` : ""}
           </div>`;
@@ -390,16 +469,17 @@ window.App = {
 
   answerQuiz(qIdx, oIdx) {
     this.state.quizAnswers[qIdx] = oIdx;
+    this.saveProgress();
     this.renderMain();
   },
 
   renderCodeWalkthroughSection(c, cw) {
     const codeLines = cw.code.split("\n");
     return `
-      <section class="chapter-section" id="part-7-code" style="border-color:rgba(56,189,248,0.4)">
+      <section class="chapter-section" id="part-7-code" style="border-color:#93c5fd">
         <div class="code-walkthrough-header">
           <div>
-            <div class="section-eyebrow" style="color:var(--accent-blue)">Part 7 · Annotated Code Walkthrough (Line-by-Line Linked to Theory)</div>
+            <div class="section-eyebrow" style="color:var(--accent-indigo)">Part 7 · Annotated Code Walkthrough (Line-by-Line Linked to Theory)</div>
             <h3 style="margin-bottom:4px">${cw.title}</h3>
           </div>
           <button class="btn" id="copy-cw-btn" onclick="App.copyWalkthroughCode(${c.id})">📋 Copy Full Python Snippet</button>
@@ -407,7 +487,7 @@ window.App = {
 
         <div class="prose-block" style="margin-bottom:14px">
           <p>${cw.intro}</p>
-          <p style="font-size:13.2px;color:var(--accent-amber)">💡 <strong>Interactive Tip:</strong> Click any <em>Line-by-Line Explanation Card</em> below (or click any line inside the code editor) to spotlight those exact lines and trace how the code maps back to Parts 1–5!</p>
+          <p style="font-size:13.5px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;padding:8px 12px;border-radius:7px">💡 <strong>Interactive Tip:</strong> Click any <em>Line-by-Line Explanation Card</em> below (or click any line inside the code editor) to highlight those exact lines in warm gold and trace how each block connects back to Parts 1–5!</p>
         </div>
 
         <div class="numbered-code-box" id="cw-code-box">
@@ -421,7 +501,7 @@ window.App = {
           }).join("")}
         </div>
 
-        <div style="font-size:13px;font-weight:800;color:#a5b4fc;margin-bottom:10px;letter-spacing:0.05em">
+        <div style="font-size:12.5px;font-weight:800;color:#4338ca;margin-bottom:10px;letter-spacing:0.05em">
           🔍 LINE-BY-LINE EXPLANATION & CROSS-REFERENCES TO EARLIER SECTIONS:
         </div>
         <div class="annotations-stack" id="cw-ann-stack">
