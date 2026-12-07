@@ -3,27 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>22 AI Genius Concepts — Complete ML-to-Production Interactive Textbook</title>
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <title>31 AI Genius Concepts — Complete LLM, Multimodal & Decision ML Textbook</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="styles.css?v=10" />
 </head>
 <body>
   <header class="top-header">
     <div class="brand-group">
-      <div class="brand-badge">22</div>
+      <div class="brand-badge">31</div>
       <div class="brand-title">
         <h1>AI Genius Concepts — Complete Interactive Textbook</h1>
-        <p>Ordered End-to-End Flow: From ML 101 Basics → Attention & GPUs → Frontier Reasoning & Safety</p>
+        <p>Full-Stack Flow: Input & Vision → Attention & GPUs → RL & Safety → Decision Models & MLOps</p>
       </div>
     </div>
 
     <nav class="mode-tabs" role="tablist">
-      <button class="mode-tab active" id="tab-lab" onclick="App.setView('lab')">Guided Chapters (1–22)</button>
-      <button class="mode-tab" id="tab-map" onclick="App.setView('map')">5-Module System Map</button>
-      <button class="mode-tab" id="tab-quiz" onclick="App.setView('quiz')">Production Incidents Quiz (12)</button>
+      <button class="mode-tab active" id="tab-lab" onclick="App.setView('lab')">Guided Chapters (1–31)</button>
+      <button class="mode-tab" id="tab-map" onclick="App.setView('map')">6-Module System Map</button>
+      <button class="mode-tab" id="tab-quiz" onclick="App.setView('quiz')">Production Incidents Quiz (16)</button>
     </nav>
 
     <div class="progress-pill" title="Your reading & mastery progress (saved automatically in your browser)">
-      <span id="progress-label">1 / 22 Explored</span>
+      <span id="progress-label">1 / 31 Explored</span>
       <div class="progress-track">
         <div class="progress-fill" id="progress-fill"></div>
       </div>
@@ -44,13 +45,13 @@
         oninput="App.onSearch(this.value)"
       />
       <div class="level-filters" id="level-filters">
-        <button class="filter-chip active" data-flt="ALL" onclick="App.setModuleFilter('ALL')">All (22)</button>
-        <button class="filter-chip" data-flt="M1" onclick="App.setModuleFilter('M1')">M1 Input/RAG</button>
+        <button class="filter-chip active" data-flt="ALL" onclick="App.setModuleFilter('ALL')">All (31)</button>
+        <button class="filter-chip" data-flt="M1" onclick="App.setModuleFilter('M1')">M1 Input/Vision</button>
         <button class="filter-chip" data-flt="M2" onclick="App.setModuleFilter('M2')">M2 Attention</button>
         <button class="filter-chip" data-flt="M3" onclick="App.setModuleFilter('M3')">M3 Scale/Speed</button>
         <button class="filter-chip" data-flt="M4" onclick="App.setModuleFilter('M4')">M4 Decoding</button>
-        <button class="filter-chip" data-flt="M5" onclick="App.setModuleFilter('M5')">M5 RL & Safety</button>
-        <button class="filter-chip" data-flt="NEW" onclick="App.setModuleFilter('NEW')">★ 6 New</button>
+        <button class="filter-chip" data-flt="M5" onclick="App.setModuleFilter('M5')">M5 RL/Trust</button>
+        <button class="filter-chip" data-flt="M6" onclick="App.setModuleFilter('M6')">M6 Decision ML</button>
       </div>
       <div class="nav-list" id="nav-list"></div>
     </aside>
@@ -58,17 +59,24 @@
     <main class="main-stage" id="main-stage"></main>
   </div>
 
-  <script src="data-concepts.js?v=8"></script>
-  <script src="deep-chapters-1-8.js?v=8"></script>
-  <script src="deep-chapters-9-16.js?v=8"></script>
-  <script src="code-walkthroughs-1-8.js?v=8"></script>
-  <script src="code-walkthroughs-9-16.js?v=8"></script>
-  <script src="simulators-l1.js?v=8"></script>
-  <script src="simulators-l2.js?v=8"></script>
-  <script src="simulators-l3.js?v=8"></script>
-  <script src="simulators-l4.js?v=8"></script>
-  <script src="frontier-6-chapters.js?v=9"></script>
-  <script src="frontier-6-sims-and-code.js?v=9"></script>
-  <script src="app.js?v=9"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="window.App && window.App.typesetMath()"></script>
+
+  <script src="data-concepts.js?v=10"></script>
+  <script src="deep-chapters-1-8.js?v=10"></script>
+  <script src="deep-chapters-9-16.js?v=10"></script>
+  <script src="code-walkthroughs-1-8.js?v=10"></script>
+  <script src="code-walkthroughs-9-16.js?v=10"></script>
+  <script src="simulators-l1.js?v=10"></script>
+  <script src="simulators-l2.js?v=10"></script>
+  <script src="simulators-l3.js?v=10"></script>
+  <script src="simulators-l4.js?v=10"></script>
+  <script src="frontier-6-chapters.js?v=10"></script>
+  <script src="frontier-6-sims-and-code.js?v=10"></script>
+  <script src="decision-chapters-23-27.js?v=10"></script>
+  <script src="decision-chapters-28-31.js?v=10"></script>
+  <script src="decision-sims-and-code.js?v=10"></script>
+  <script src="latex-formulas-31.js?v=10"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>

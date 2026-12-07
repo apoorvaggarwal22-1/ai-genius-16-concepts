@@ -1,12 +1,13 @@
-# 22 AI Genius Concepts — Complete ML-to-Production Interactive Textbook & Lab
+# 31 AI Genius Concepts — Complete LLM, Multimodal & Decision ML Interactive Textbook
 
-An interactive visual textbook, live SVG simulator suite, and line-by-line Python/PyTorch code walkthrough covering **22 essential production AI engineering concepts** (all 16 from the original guide + **6 critical 2026 Frontier pillars**), sequenced in a seamless **5-Module Pedagogical Reading Flow**:
+An interactive Light-Theme visual textbook, live SVG simulator suite, KaTeX mathematical typesetting, and line-by-line Python/LightGBM/PyTorch code walkthrough covering **31 essential production AI & ML engineering concepts** across **6 Seamless Modules**:
 
-- **Module 1 — Input, Vectors & Retrieval (Ch 1–3):** `1. Tokenizer Bias` · `2. Cosine Similarity Trap` · `3. Cross-Encoder Reranking`
-- **Module 2 — Transformer Attention & GPU Memory Physics (Ch 4–10):** `4. RoPE Scaling` · `5. KV Cache` · `6. Attention Sink (StreamingLLM)` · `7. Prefix Caching` · `8. PagedAttention, Continuous Batching & GQA ★` · `9. FlashAttention (SRAM vs HBM) ★` · `10. Ring Attention`
-- **Module 3 — Scaling, Compression & Decode Speed (Ch 11–14):** `11. Mixture of Experts (MoE)` · `12. Quantization Internals (AWQ/FP8 & Activation Outliers) ★` · `13. Speculative Decoding` · `14. Medusa Heads`
-- **Module 4 — Controlling Output Tokens & Schemas (Ch 15–17):** `15. Temperature & GPU Non-Determinism` · `16. Logit Bias` · `17. Grammar-Constrained Decoding (FSMs) ★`
-- **Module 5 — Adaptation, Reasoning RL & Provable Trust (Ch 18–22):** `18. LoRA & QLoRA` · `19. SFT vs DPO vs GRPO (Reasoning RL) ★` · `20. Differential Privacy (DP-SGD)` · `21. Split Conformal Prediction` · `22. Agentic Security & Debiased LLM Judges ★`
+- **Module 1 — Input, Multimodal Vision & Retrieval (Ch 1–4):** `1. Tokenizer Bias` · `2. Vision Patchification & CLIP ★` · `3. Cosine Similarity Trap` · `4. Cross-Encoder Reranking`
+- **Module 2 — Transformer Attention & GPU Memory Physics (Ch 5–11):** `5. RoPE Scaling` · `6. KV Cache` · `7. Attention Sink (StreamingLLM)` · `8. Prefix Caching` · `9. PagedAttention, Continuous Batching & GQA ★` · `10. FlashAttention (SRAM vs HBM) ★` · `11. Ring Attention`
+- **Module 3 — Scaling, Compression & Decode Speed (Ch 12–15):** `12. Mixture of Experts (MoE)` · `13. Quantization Internals (AWQ/FP8 & Activation Outliers) ★` · `14. Speculative Decoding` · `15. Medusa Heads`
+- **Module 4 — Controlling Output Tokens & Schemas (Ch 16–18):** `16. Temperature & GPU Non-Determinism` · `17. Logit Bias` · `18. Grammar-Constrained Decoding (FSMs) ★`
+- **Module 5 — Adaptation, Reasoning RL & Provable Trust (Ch 19–23):** `19. LoRA & QLoRA` · `20. SFT vs DPO vs GRPO (Reasoning RL) ★` · `21. Differential Privacy (DP-SGD)` · `22. Split Conformal Prediction` · `23. Agentic Security & Debiased LLM Judges ★`
+- **Module 6 — Decision Models, Ranking, Causal Uplift & MLOps (Ch 24–31 ◆):** `24. Tabular GBDTs vs Neural Nets ◆` · `25. Cost-Sensitive Decisions & Calibration ◆` · `26. Causal Inference & Uplift Modeling ◆` · `27. Contextual Bandits & IPS Eval ◆` · `28. Learning-to-Rank (LambdaMART) ◆` · `29. Model Cascading, Routers & Distillation ◆` · `30. Entity Resolution & Graph Conflation ◆` · `31. Production MLOps: Leakage, Skew & Drift ◆`
 
 ## Features
 - **7-Part Interactive Chapters:** Plain-English Story → ML 101 Bridge + Small-Number Toy Trace → Live SVG Simulator with 3 Guided Experiments → Internals & Equation Symbol Decoder → Real Production Case Study → Decision Guide → **Interactive Line-by-Line Annotated Code Walkthrough**.

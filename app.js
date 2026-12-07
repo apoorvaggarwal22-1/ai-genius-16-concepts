@@ -189,9 +189,10 @@ window.App = {
 
     const mj = document.getElementById("mobile-quick-jump");
     if (mj) {
+      const total = window.CONCEPTS_DATA.length;
       const ordered = (window.FLOW_ORDERED_IDS || []).map(cid => window.CONCEPTS_DATA.find(x => x.id === cid)).filter(Boolean);
       mj.innerHTML = ordered.map(c =>
-        `<option value="${c.id}" ${c.id === this.state.currentId ? "selected" : ""}>Ch ${c.chapterNum}/22 [${c.moduleCode}] ${c.title}</option>`
+        `<option value="${c.id}" ${c.id === this.state.currentId ? "selected" : ""}>Ch ${c.chapterNum}/${total} [${c.moduleCode}] ${c.title}</option>`
       ).join("");
     }
   },
@@ -273,7 +274,7 @@ window.App = {
         </div>
         ${deep && deep.toyExample ? `
           <div class="toy-example-box">
-            <div class="toy-example-title">🔢 Worked Toy Example With Small Numbers: ${deep.toyExample.title}</div>
+            <div class="toy-example-title">🔢 Worked Toy Example With Small Numbers: ${this.formatProse(deep.toyExample.title)}</div>
             ${deep.toyExample.prose.map(p => `<p>${this.formatProse(p)}</p>`).join("")}
             <div class="toy-math-trace">${deep.toyExample.trace}</div>
           </div>
@@ -320,7 +321,7 @@ window.App = {
         <div class="prose-block">
           <p>${this.formatProse(deep ? deep.mathNarrative : c.mathSummary)}</p>
         </div>
-        <div class="formula-box">${c.formula}</div>
+        <div class="formula-box">${(window.LATEX_FORMULAS && window.LATEX_FORMULAS[c.id]) ? this.escapeHtml(window.LATEX_FORMULAS[c.id]) : this.escapeHtml(c.formula)}</div>
         ${deep && deep.symbols ? `
           <table class="symbol-table">
             <thead>
@@ -385,15 +386,16 @@ window.App = {
     if (mount && window.Simulators && window.Simulators[c.id]) {
       window.Simulators[c.id].render(mount);
     }
+    this.typesetMath();
   },
 
   renderArchitectureMap(stage) {
     stage.innerHTML = `
       <section class="concept-hero">
         <div>
-          <div class="hero-meta"><span class="badge lvl-L4">UNIFIED 5-MODULE READING FLOW (CHAPTERS 1–22)</span></div>
-          <h2>How All 22 Concepts Connect Inside One Production AI System</h2>
-          <p class="concept-tagline">Follow the exact journey of an AI system from Raw Text & RAG (Module 1) → Attention & GPU Memory (Module 2) → Model Scale & Speed (Module 3) → Token Decoding (Module 4) → RL Alignment & Provable Safety (Module 5).</p>
+          <div class="hero-meta"><span class="badge lvl-L4">UNIFIED 6-MODULE READING FLOW (CHAPTERS 1–31)</span></div>
+          <h2>How All 31 Concepts Connect: LLMs, Multimodal Vision & Decision Models</h2>
+          <p class="concept-tagline">Follow the complete production AI stack: Input, Vision & RAG (M1) → Attention & GPU Memory (M2) → Model Scale & Speed (M3) → Token Decoding (M4) → RL & Safety (M5) → Decision Models, Ranking, Causal Uplift & MLOps (M6).</p>
         </div>
       </section>
 
@@ -407,7 +409,7 @@ window.App = {
                 return `
                   <button class="arch-node" onclick="App.selectConcept(${c.id})">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-                      <span class="badge lvl-${c.level}">Ch ${c.chapterNum} · ${c.isFrontier ? "★ New" : "PDF #" + c.id}</span>
+                      <span class="badge lvl-${c.level}">Ch ${c.chapterNum} · ${c.isDecision ? "◆ Decision" : (c.isFrontier ? "★ Frontier" : "PDF #" + c.id)}</span>
                       <span style="font-size:11px;font-weight:700;color:#0284c7">Read →</span>
                     </div>
                     <div style="font-size:14px;font-weight:800;color:#0f172a;margin-bottom:4px">${c.title}</div>
@@ -563,12 +565,33 @@ window.App = {
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
   },
 
+  typesetMath() {
+    const stage = document.getElementById("main-stage");
+    if (!stage || typeof window.renderMathInElement !== "function") return;
+    try {
+      window.renderMathInElement(stage, {
+        delimiters: [
+          { left: "\\[", right: "\\]", display: true },
+          { left: "\\(", right: "\\)", display: false }
+        ],
+        throwOnError: false
+      });
+    } catch (_) {}
+  },
+
   formatProse(str) {
     if (!str) return "";
-    return str
+    // Protect \( ... \) math spans first so markdown formatting never alters math tokens!
+    const mathSpans = [];
+    const tokenized = str.replace(/\\\([\s\S]*?\\\)/g, (m) => {
+      mathSpans.push(this.escapeHtml(m));
+      return `@@MATH_${mathSpans.length - 1}@@`;
+    });
+    const formatted = tokenized
       .replace(/`([^`]+)`/g, "<code>$1</code>")
       .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
       .replace(/(^|[\s(])\*([^\s*][^*]*?[^\s*])\*(?=[\s.,!?;:)]|$)/g, "$1<em>$2</em>");
+    return formatted.replace(/@@MATH_(\d+)@@/g, (_, idx) => mathSpans[+idx]);
   },
 
   escapeHtml(str) {
