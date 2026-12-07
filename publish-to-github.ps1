@@ -5,6 +5,8 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+$env:GH_TOKEN = ""
+$env:GITHUB_TOKEN = ""
 Set-Location $PSScriptRoot
 
 Write-Host "Checking active GitHub CLI account..." -ForegroundColor Cyan
