@@ -202,10 +202,12 @@ window.App = {
     if (!stage) return;
 
     if (this.state.view === "map") {
+      if (window.AtlasTheater) window.AtlasTheater.destroy();
       this.renderArchitectureMap(stage);
       return;
     }
     if (this.state.view === "quiz") {
+      if (window.AtlasTheater) window.AtlasTheater.destroy();
       this.renderQuiz(stage);
       return;
     }
@@ -244,6 +246,7 @@ window.App = {
       <!-- QUICK-JUMP BAR -->
       <nav class="chapter-jump-bar" aria-label="Chapter sections">
         <span style="font-size:11px;font-weight:800;color:var(--text-dim);text-transform:uppercase;margin-right:4px">Jump to:</span>
+        <button class="jump-pill" style="background:#eff6ff;color:#1d4ed8;border-color:#93c5fd;font-weight:800" onclick="App.scrollToSection('part-0-atlas')">🎬 Animated 3D Lesson</button>
         <button class="jump-pill" onclick="App.scrollToSection('part-1-intuition')">1. Intuition</button>
         <button class="jump-pill" onclick="App.scrollToSection('part-2-ml101')">2. ML 101 & Toy Math</button>
         <button class="jump-pill" onclick="App.scrollToSection('part-3-sim')">🧪 3. Interactive Simulator</button>
@@ -252,6 +255,11 @@ window.App = {
         <button class="jump-pill" onclick="App.scrollToSection('part-5-story')">5. Case Study</button>
         <button class="jump-pill jump-pill-code" onclick="App.scrollToSection('part-7-code')">💻 7. Line-by-Line Code & Explanation</button>
       </nav>
+
+      <!-- PART 0: AI ATLAS–STYLE INTERACTIVE 3D ANIMATED SCENE LESSON -->
+      <div id="part-0-atlas">
+        <div id="atlas-theater-mount"></div>
+      </div>
 
       <!-- SECTION 1: THE BIG IDEA & PLAIN-ENGLISH STORY -->
       <section class="chapter-section" id="part-1-intuition">
@@ -393,14 +401,19 @@ window.App = {
         <div>
           ${prevConcept ? `<button class="btn" onclick="App.selectConcept(${prevConcept.id})">← Previous: Ch ${prevConcept.chapterNum}. ${prevConcept.title}</button>` : `<span></span>`}
         </div>
-        <div style="font-size:12.5px;color:var(--text-muted)">Use ← and → keyboard keys anytime to walk through Chapters 1–22 in order</div>
+        <div style="font-size:12.5px;color:var(--text-muted)">Use ← and → keyboard keys anytime to walk through Chapters 1–31 in order</div>
         <div>
           ${nextConcept
             ? `<button class="btn btn-primary" onclick="App.selectConcept(${nextConcept.id})">Next in Flow: Ch ${nextConcept.chapterNum}. ${nextConcept.title} →</button>`
-            : `<button class="btn btn-primary" onclick="App.setView('quiz')">Take the 12-Incident Production Quiz →</button>`}
+            : `<button class="btn btn-primary" onclick="App.setView('quiz')">Take the 16-Incident Production Quiz →</button>`}
         </div>
       </div>
     `;
+
+    const atlasMount = document.getElementById("atlas-theater-mount");
+    if (atlasMount && window.AtlasTheater) {
+      window.AtlasTheater.mount(atlasMount, c.id);
+    }
 
     const mount = document.getElementById("sim-mount");
     if (mount && window.Simulators && window.Simulators[c.id]) {
