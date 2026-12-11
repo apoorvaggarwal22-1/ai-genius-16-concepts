@@ -6,6 +6,7 @@
 // ============================================================================
 
 window.ATLAS_SCENES = window.ATLAS_SCENES || {};
+window.ATLAS_DIORAMAS = window.ATLAS_DIORAMAS || {};
 
 window.AtlasTheater = (function () {
   const STEP_META = [
@@ -772,6 +773,216 @@ window.AtlasTheater = (function () {
         noteEl.classList.toggle("is-visible", progress >= 0.08);
       } else {
         noteEl.classList.remove("is-visible");
+      }
+
+      // Custom Concept-Specific 3D Diorama Renderer (31 Unique Visual Mechanics!)
+      const customDiorama = window.ATLAS_DIORAMAS && window.ATLAS_DIORAMAS[conceptId];
+      if (typeof customDiorama === "function") {
+        const floorItems = [];
+        const solidItems = [];
+        const packetItems = [];
+        const overItems = [];
+
+        const d3 = {
+          now, progress, speed, zoom: state.zoom, PALETTES, project,
+          floor(w = 260, d = 185, title = spec.zoneTitle || "AI LAB", fill = "#eef6ff", stroke = "#93c5fd") {
+            const pts = [project(-w, -d, 0), project(w, -d, 0), project(w, d, 0), project(-w, d, 0)]
+              .map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+            const tp = project(-w + 20, -d + 16, 0);
+            floorItems.push(`<polygon points="${pts}" fill="${fill}" fill-opacity="0.82" stroke="${stroke}" stroke-width="1.5" stroke-dasharray="6 4"/>`);
+            if (title) {
+              floorItems.push(`<text x="${tp.x.toFixed(1)}" y="${(tp.y + 4).toFixed(1)}" font-size="9.8" font-weight="800" letter-spacing="0.08em" fill="#3b82f6">${esc(String(title).toUpperCase())}</text>`);
+            }
+          },
+          platform(cx, cy, w, d, fill = "rgba(59,130,246,0.08)", stroke = "#93c5fd", title = "", z = 0.5) {
+            const hw = w / 2, hd = d / 2;
+            const pts = [project(cx - hw, cy - hd, z), project(cx + hw, cy - hd, z), project(cx + hw, cy + hd, z), project(cx - hw, cy + hd, z)]
+              .map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+            const tp = project(cx - hw + 10, cy - hd + 12, z);
+            floorItems.push(`<polygon points="${pts}" fill="${fill}" stroke="${stroke}" stroke-width="1.3" stroke-dasharray="4 3"/>`);
+            if (title) {
+              floorItems.push(`<text x="${tp.x.toFixed(1)}" y="${tp.y.toFixed(1)}" font-size="9.2" font-weight="800" fill="${stroke}">${esc(title)}</text>`);
+            }
+          },
+          box(cx, cy, z0, w, d, h, colorName = "violet", opts = {}) {
+            const pal = PALETTES[colorName] || PALETTES.violet;
+            const op = opts.opacity != null ? opts.opacity : 1;
+            const mid = project(cx, cy, z0 + h * 0.5);
+            if (opts.wireframe) {
+              const hw = w / 2, hd = d / 2;
+              const c = [
+                project(cx - hw, cy - hd, z0), project(cx + hw, cy - hd, z0),
+                project(cx + hw, cy + hd, z0), project(cx - hw, cy + hd, z0),
+                project(cx - hw, cy - hd, z0 + h), project(cx + hw, cy - hd, z0 + h),
+                project(cx + hw, cy + hd, z0 + h), project(cx - hw, cy + hd, z0 + h)
+              ];
+              const edges = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+              const topPts = [4,5,6,7].map(i => `${c[i].x.toFixed(1)},${c[i].y.toFixed(1)}`).join(" ");
+              let s = `<g opacity="${op}"><polygon points="${topPts}" fill="${pal.top}" fill-opacity="0.32"/>`;
+              edges.forEach(([i, j]) => {
+                s += `<line x1="${c[i].x.toFixed(1)}" y1="${c[i].y.toFixed(1)}" x2="${c[j].x.toFixed(1)}" y2="${c[j].y.toFixed(1)}" stroke="${pal.stroke}" stroke-width="1.15" stroke-dasharray="3 2.5"/>`;
+              });
+              if (opts.topText) {
+                const tc = project(cx, cy, z0 + h);
+                s += `<text x="${tc.x.toFixed(1)}" y="${(tc.y + 3.5).toFixed(1)}" text-anchor="middle" font-size="${opts.topFont || 9.5}" font-weight="800" fill="${pal.accent}">${esc(opts.topText)}</text>`;
+              }
+              s += `</g>`;
+              solidItems.push({ depth: mid.depth, svg: s });
+            } else {
+              const b = drawIsoBox(cx, cy, z0, w, d, h, pal, opts.strokeWidth || 1.25);
+              let s = `<g opacity="${op}">${b.svg}`;
+              if (opts.topText) {
+                s += `<text x="${b.topCenter.x.toFixed(1)}" y="${(b.topCenter.y + 3.5).toFixed(1)}" text-anchor="middle" font-size="${opts.topFont || 9.8}" font-weight="800" fill="${colorName === "slate" ? "#ffffff" : "#0f172a"}">${esc(opts.topText)}</text>`;
+              }
+              s += `</g>`;
+              solidItems.push({ depth: mid.depth, svg: s });
+            }
+            if (opts.label) d3.label(cx, cy + d * 0.5 + 12, z0, opts.label, opts.sub || "");
+            if (opts.tag) d3.tag(cx, cy, z0 + h + 8, opts.tag[0], opts.tag[1] || "info");
+          },
+          sphere(cx, cy, cz, r, colorName = "violet", opts = {}) {
+            const pal = PALETTES[colorName] || PALETTES.violet;
+            const pt = project(cx, cy, cz);
+            const sr = r * state.zoom;
+            const sh = project(cx, cy, 0);
+            let s = "";
+            if (cz > 4 && !opts.noShadow) {
+              s += `<ellipse cx="${sh.x.toFixed(1)}" cy="${sh.y.toFixed(1)}" rx="${(sr * 0.85).toFixed(1)}" ry="${(sr * 0.42).toFixed(1)}" fill="rgba(15,23,42,0.08)"/>`;
+            }
+            s += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${(sr * 1.28).toFixed(1)}" fill="${pal.glow}"/>`;
+            s += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${sr.toFixed(1)}" fill="${pal.sideB}" stroke="${pal.stroke}" stroke-width="1.5"/>`;
+            s += `<circle cx="${(pt.x - sr * 0.28).toFixed(1)}" cy="${(pt.y - sr * 0.28).toFixed(1)}" r="${(sr * 0.36).toFixed(1)}" fill="#ffffff" opacity="0.72"/>`;
+            if (opts.text) {
+              s += `<text x="${pt.x.toFixed(1)}" y="${(pt.y + 3.5).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0f172a">${esc(opts.text)}</text>`;
+            }
+            solidItems.push({ depth: pt.depth, svg: s });
+            if (opts.label) d3.label(cx, cy, cz - r - 12, opts.label, opts.sub || "");
+            if (opts.tag) d3.tag(cx, cy, cz + r + 8, opts.tag[0], opts.tag[1] || "info");
+          },
+          ring(cx, cy, cz, radius, stroke = "#2563eb", opts = {}) {
+            const segs = opts.segs || 36;
+            const pts = [];
+            for (let i = 0; i <= segs; i++) {
+              const a = (i / segs) * Math.PI * 2;
+              const p = project(cx + Math.cos(a) * radius, cy + Math.sin(a) * radius, cz);
+              pts.push(`${p.x.toFixed(1)},${p.y.toFixed(1)}`);
+            }
+            const mid = project(cx, cy, cz);
+            const svg = `<polygon points="${pts.join(" ")}" fill="${opts.fill || "none"}" stroke="${stroke}" stroke-width="${opts.width || 1.8}" ${opts.dashed ? 'stroke-dasharray="5 4"' : ""}/>`;
+            solidItems.push({ depth: mid.depth - 5, svg });
+          },
+          planeZ(cx, cy, cz, w, d, fill = "rgba(16,185,129,0.16)", stroke = "#10b981", label = "") {
+            const hw = w / 2, hd = d / 2;
+            const c = [project(cx - hw, cy - hd, cz), project(cx + hw, cy - hd, cz), project(cx + hw, cy + hd, cz), project(cx - hw, cy + hd, cz)];
+            const pts = c.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+            const mid = project(cx, cy, cz);
+            let s = `<polygon points="${pts}" fill="${fill}" stroke="${stroke}" stroke-width="1.6" stroke-dasharray="5 3"/>`;
+            if (label) {
+              s += `<text x="${c[1].x.toFixed(1)}" y="${(c[1].y - 5).toFixed(1)}" text-anchor="end" font-size="10" font-weight="800" fill="${stroke}" stroke="#ffffff" stroke-width="2.6" paint-order="stroke">${esc(label)}</text>`;
+            }
+            solidItems.push({ depth: mid.depth + 2, svg: s });
+          },
+          wall(x1, y1, x2, y2, z0, h, fill = "rgba(225,29,72,0.16)", stroke = "#e11d48", label = "") {
+            const c = [project(x1, y1, z0), project(x2, y2, z0), project(x2, y2, z0 + h), project(x1, y1, z0 + h)];
+            const pts = c.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+            const mid = project((x1 + x2) / 2, (y1 + y2) / 2, z0 + h / 2);
+            const topMid = project((x1 + x2) / 2, (y1 + y2) / 2, z0 + h + 8);
+            let s = `<polygon points="${pts}" fill="${fill}" stroke="${stroke}" stroke-width="1.8"/>`;
+            if (label) {
+              s += `<text x="${topMid.x.toFixed(1)}" y="${topMid.y.toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" fill="${stroke}" stroke="#ffffff" stroke-width="2.8" paint-order="stroke">${esc(label)}</text>`;
+            }
+            solidItems.push({ depth: mid.depth, svg: s });
+          },
+          beam(x1, y1, z1, x2, y2, z2, stroke = "#64748b", width = 2.0, dashed = false, glow = false) {
+            const p1 = project(x1, y1, z1), p2 = project(x2, y2, z2);
+            const mid = (p1.depth + p2.depth) / 2;
+            let s = "";
+            if (glow) {
+              s += `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="${stroke}" stroke-width="${(width * 2.8).toFixed(1)}" stroke-linecap="round" opacity="0.22"/>`;
+            }
+            s += `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" ${dashed ? 'stroke-dasharray="4 3"' : ""}/>`;
+            solidItems.push({ depth: mid, svg: s });
+          },
+          curve3d(pts3d, stroke = "#2563eb", width = 2.4) {
+            if (!pts3d || pts3d.length < 2) return;
+            const projPts = pts3d.map(([x, y, z]) => project(x, y, z || 0));
+            const dStr = projPts.map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+            const avgDepth = projPts.reduce((acc, p) => acc + p.depth, 0) / projPts.length;
+            solidItems.push({ depth: avgDepth, svg: `<path d="${dStr}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>` });
+          },
+          gpu(wx, wy, status = "ok", label = "GPU", sub = "", scale = 0.88) {
+            const fakeEnt = { id: "_g", kind: "gpu", x: wx, y: wy, status, label, sub };
+            const res = drawEntity3D(fakeEnt, { overrides: { _g: { status } } }, now, progress);
+            solidItems.push({ depth: res.depth, svg: res.svg });
+            if (label) overItems.push(res.overSvg);
+          },
+          person(wx, wy, color = "blue", label = "", sub = "") {
+            const fakeEnt = { id: "_p", kind: "engineer", x: wx, y: wy, color, label, sub };
+            const res = drawEntity3D(fakeEnt, {}, now, progress);
+            solidItems.push({ depth: res.depth, svg: res.svg });
+            if (label) overItems.push(res.overSvg);
+          },
+          packet(x1, y1, z1, x2, y2, z2, color = "blue", label = "", phaseOffset = 0, arcH = 16) {
+            const cycle = ((now / (1750 / speed)) + phaseOffset) % 1;
+            const t = 0.5 - 0.5 * Math.cos(Math.PI * cycle);
+            const wx = x1 + (x2 - x1) * t;
+            const wy = y1 + (y2 - y1) * t;
+            const wz = z1 + (z2 - z1) * t + Math.sin(Math.PI * t) * arcH;
+            const pt = project(wx, wy, wz);
+            const pc = PACKET_COLORS[color] || PACKET_COLORS.blue;
+            const tPrev = Math.max(0, t - 0.11);
+            const ptPrev = project(x1 + (x2 - x1) * tPrev, y1 + (y2 - y1) * tPrev, z1 + (z2 - z1) * tPrev + Math.sin(Math.PI * tPrev) * arcH);
+            let s = `<line x1="${ptPrev.x.toFixed(1)}" y1="${ptPrev.y.toFixed(1)}" x2="${pt.x.toFixed(1)}" y2="${pt.y.toFixed(1)}" stroke="${pc.fill}" stroke-width="3" stroke-linecap="round" opacity="0.55"/>`;
+            s += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="9.5" fill="${pc.halo}"/>`;
+            s += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="4.8" fill="${pc.fill}" stroke="#ffffff" stroke-width="1.5"/>`;
+            if (label) {
+              const pw = Math.max(46, label.length * 6.0 + 14);
+              s += `<g transform="translate(${pt.x.toFixed(1)}, ${(pt.y - 13).toFixed(1)})">
+                <rect x="${(-pw / 2).toFixed(1)}" y="-13.5" width="${pw.toFixed(1)}" height="15" rx="7.5" fill="${pc.pillBg}"/>
+                <text y="-2.5" text-anchor="middle" font-size="9.4" font-weight="800" fill="#ffffff">${esc(label)}</text>
+              </g>`;
+            }
+            packetItems.push(s);
+          },
+          label(wx, wy, wz, mainTxt, subTxt = "", fill = "#0f172a") {
+            const p = project(wx, wy, wz);
+            overItems.push(`<g transform="translate(${p.x.toFixed(1)}, ${p.y.toFixed(1)})">
+              <text y="0" text-anchor="middle" font-size="11.2" font-weight="800" fill="${fill}" stroke="#ffffff" stroke-width="3" paint-order="stroke">${esc(mainTxt)}</text>
+              ${subTxt ? `<text y="12.5" text-anchor="middle" font-size="9.8" font-weight="600" fill="#64748b" stroke="#ffffff" stroke-width="2.4" paint-order="stroke">${esc(subTxt)}</text>` : ""}
+            </g>`);
+          },
+          tag(wx, wy, wz, textOrPair, tone = "info") {
+            const text = Array.isArray(textOrPair) ? textOrPair[0] : textOrPair;
+            const effTone = Array.isArray(textOrPair) ? (textOrPair[1] || tone) : tone;
+            const p = project(wx, wy, wz);
+            const tColors = effTone === "good"
+              ? { bg: "#dcfce7", bd: "#86efac", fg: "#065f46" }
+              : (effTone === "bad"
+                ? { bg: "#ffe4e6", bd: "#fda4af", fg: "#9f1239" }
+                : (effTone === "warn"
+                  ? { bg: "#fef3c7", bd: "#fcd34d", fg: "#92400e" }
+                  : { bg: "#eff6ff", bd: "#93c5fd", fg: "#1d4ed8" }));
+            const tw = Math.max(54, String(text).length * 6.3 + 16);
+            const hw = tw / 2;
+            overItems.push(`<g transform="translate(${p.x.toFixed(1)}, ${p.y.toFixed(1)})">
+              <path d="M ${-hw} -22 H ${hw} Q ${hw + 4} -22 ${hw + 4} -18 V -7 Q ${hw + 4} -3 ${hw} -3 H 5 L 0 2 L -5 -3 H ${-hw} Q ${-hw - 4} -3 ${-hw - 4} -7 V -18 Q ${-hw - 4} -22 ${-hw} -22 Z"
+                fill="${tColors.bg}" stroke="${tColors.bd}" stroke-width="1.3"/>
+              <text y="-9.5" text-anchor="middle" font-size="10" font-weight="800" fill="${tColors.fg}">${esc(text)}</text>
+            </g>`);
+          }
+        };
+
+        customDiorama(d3, state.sceneIdx, now, progress, activeSc);
+        solidItems.sort((a, b) => a.depth - b.depth);
+
+        svgEl.innerHTML = `
+          <g class="layer-zones">${floorItems.join("")}</g>
+          <g class="layer-ents">${solidItems.map(d => d.svg).join("")}</g>
+          <g class="layer-packets">${packetItems.join("")}</g>
+          <g class="layer-over">${overItems.join("")}</g>
+        `;
+        state.rafId = requestAnimationFrame(renderFrame);
+        return;
       }
 
       // 1. Floor Blueprint Zone

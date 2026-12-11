@@ -427,10 +427,12 @@ window.App = {
       <section class="concept-hero">
         <div>
           <div class="hero-meta"><span class="badge lvl-L4">UNIFIED 6-MODULE READING FLOW (CHAPTERS 1–31)</span></div>
-          <h2>How All 31 Concepts Connect: LLMs, Multimodal Vision & Decision Models</h2>
-          <p class="concept-tagline">Follow the complete production AI stack: Input, Vision & RAG (M1) → Attention & GPU Memory (M2) → Model Scale & Speed (M3) → Token Decoding (M4) → RL & Safety (M5) → Decision Models, Ranking, Causal Uplift & MLOps (M6).</p>
+          <h2>How All 31 Concepts Connect: Interactive 3D Frontier AI Architecture</h2>
+          <p class="concept-tagline">Follow the complete 2024–2026 AI stack: Bytes & Vision (M1) → MLA, Flash & Titans Memory (M2) → MoE, Muon & Diffusion LLMs (M3) → FSMs & System-1 Jev 1.14 (M4) → LoRA, GRPO & COCONUT (M5) → V-JEPA 2, Mamba-2, DP & Provable Trust (M6).</p>
         </div>
       </section>
+
+      <div id="atlas-map-overview-mount"></div>
 
       <div class="arch-stage">
         ${window.PEDAGOGICAL_MODULES.map(mod => `
@@ -454,6 +456,10 @@ window.App = {
         `).join("")}
       </div>
     `;
+    const mapMount = document.getElementById("atlas-map-overview-mount");
+    if (mapMount && window.AtlasTheater) {
+      window.AtlasTheater.mount(mapMount, "MAP_OVERVIEW");
+    }
   },
 
   renderQuiz(stage) {
